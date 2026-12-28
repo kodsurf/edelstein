@@ -101,7 +101,7 @@ function decorations(p,ctx,index,total){
  }
  contact(33,'WhatsApp','+372 53323429','https://wa.me/37253323429',103)
  contact(153,L('phone'),'+372 56111664','tel:+37256111664',103)
- contact(270,'E-mail','evgenipotulov@gmail.com','mailto:evgenipotulov@gmail.com',136)
+ contact(270,'E-mail','evgeni.edelstein@gmail.com','mailto:evgeni.edelstein@gmail.com',136)
  contact(420,L('site'),'Edelstein',website,85)
  text(562,810,(index+1)+' / '+total,10.6,white,0,.2,'right')
 }

@@ -60,7 +60,7 @@ export async function collectionPage(k,key,c,db){
    <div class="watchMedia">${pics.map((n,j)=>`<a href="/watch-${n}.webp" target="_blank" rel="noopener"><img width="1280" height="1280" ${i||j?'loading="lazy"':''} src="/watch-${n}.webp" alt="${name} · ${id} / ${j+1}"></a>`).join('')}</div>
    <div class="watchCopy"><div class="eyebrow">${id}</div><h2>${name}</h2><p>${notes[Object.keys(labels).indexOf(k)]}</p>
    <strong>${c.prices[i]==null?quote:c.prices[i].toLocaleString(regions[k][0],{style:'currency',currency:'EUR',minimumFractionDigits:0})}</strong>
-   <div class="buttons"><a class="action" href="https://wa.me/37253323429?text=${message}">${ask} ↗</a><a class="underline" href="mailto:evgenipotulov@gmail.com?subject=${message}">E-mail</a></div></div></article>`
+   <div class="buttons"><a class="action" href="https://wa.me/37253323429?text=${message}">${ask} ↗</a><a class="underline" href="mailto:evgeni.edelstein@gmail.com?subject=${message}">E-mail</a></div></div></article>`
  }).join('')
  return new Response(`<!doctype html><html lang="${regions[k][0]}" data-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <link rel="alternate" hreflang="x-default" href="https://edelstein-gems.ee${link('en')}"><title>${title} | Edelstein</title><link rel="canonical" href="https://edelstein-gems.ee${link(k)}">
