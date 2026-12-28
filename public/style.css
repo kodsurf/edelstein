@@ -17,3 +17,15 @@ dialog{padding:0;border:0;width:min(96%,1000px);max-height:93dvh;color:var(--blu
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
 #movie{width:100%;aspect-ratio:1;background:var(--tone);object-fit:contain}.thumbs [data-video]{width:58px;height:58px;background:var(--tone);color:white}#view[hidden]{display:none}.caption{z-index:1}.hero .wrap{z-index:2}.copy{position:relative}#stocks small{font-size:.82rem}
+
+a.card{display:block}
+.seoBar,.seoBar div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding:12px 0}
+.seoBar div a:hover,.stonePage a:not(.action):hover{text-decoration:underline}
+.seoList,.stonePage{padding:clamp(28px,5vw,80px) 0}
+.seoList p{margin:20px 0 32px;max-width:60ch}
+.seoList h1,.stonePage h1{font-size:clamp(2rem,4vw,4rem);overflow-wrap:anywhere}
+.stonePage{display:grid;grid-template-columns:1.2fr 1fr;align-items:start;gap:5vw}
+.stonePage>div{display:grid;gap:18px;justify-items:start;min-width:0;overflow-wrap:anywhere}
+.stonePage img,.stonePage video{max-height:72vh;width:100%;object-fit:contain}
+.stonePage>div:last-child{position:sticky;top:24px}
+@media(max-width:760px){.stonePage{display:flex;flex-direction:column}.stonePage>div:first-child{width:100%;display:flex;overflow:auto;scroll-snap-type:x mandatory}.stonePage>div:first-child>*{flex:0 0 92%;scroll-snap-align:start}.stonePage>div:last-child{position:static}}

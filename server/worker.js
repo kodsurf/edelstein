@@ -2,7 +2,7 @@
 export default {
  async fetch(request,env){
   const url=new URL(request.url),sql=env.DB,bucket=env.BUCKET
-  if(!/^\/(admin|api|media)(\/|$)/.test(url.pathname))return env.ASSETS.fetch(request)
+  if(!storefrontPath(url.pathname)&&!/^\/(admin|api|media)(\/|$)/.test(url.pathname))return env.ASSETS.fetch(request)
   const select='SELECT value,rev FROM edelstein_records WHERE kind=?'
   const decode=row=>row?{...JSON.parse(row.value),revision:row.rev}:undefined
   const marketKey='edelstein/market.jsonl',backupKey='edelstein/previous.jsonl'

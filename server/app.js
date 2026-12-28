@@ -1,3 +1,4 @@
+import {storefrontPath,storefront} from './seo.js'
 const encoder=new TextEncoder()
 const hex=bytes=>Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')
 const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)))
@@ -61,6 +62,7 @@ async function route(request,db){
   if(!post&&request.method!=='GET')deny(405,'Метод недоступен')
   if(post&&request.headers.get('origin')!==url.origin)deny(403,'Отправьте форму с сайта')
   if(!post&&/^\/media\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(p))return db.media(p.slice(7))
+  if(!post&&storefrontPath(p))return storefront(url,db)
   const theme=async()=>await db.get('settings','theme')||{name:'emerald',revision:0}
   if(!post&&p==='/api/catalog'){
     const [lots,style]=await Promise.all([db.catalog(),theme()])

@@ -8,6 +8,36 @@ import {serve} from '../server/app.js'
 import {localStore} from '../server/local.js'
 import {parseData,filterRows,stats,histogram,diff,groups} from '../admin/stats.js'
 const origin='http://127.0.0.1:4173'
+test('Localized sitemap, product visibility, metadata and HTML without JS',async t=>{
+ const {request,db}=isolated(t)
+ const sitemap=await (await request('/sitemap.xml')).text()
+ const urls=Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1])
+ assert.equal(new Set(urls).size,126)
+ for(const url of urls){
+   const path=new URL(url).pathname
+   const response=await request(path)
+   assert.equal(response.status,200,path)
+   const html=await response.text()
+   assert.ok(html.includes('rel="canonical" href="'+url+'"'))
+   assert.equal(html.match(/rel="alternate"/g).length,7)
+   const schema=JSON.parse(html.match(/application\/ld\+json">(.*?)<\/script>/)[1])
+   assert.equal(schema.url,url)
+   assert.ok(!html.includes('undefined'))
+   if(path.includes('/gem/')){
+     assert.equal(schema['@type'],'Product')
+     assert.ok(!schema.offers)
+   }else assert.equal(html.match(/class="card"/g).length,20)
+ }
+ const lot=db.catalog()[0]
+ db.save('lot',lot.sku,{...lot,price:280},0)
+ const product='/de-at/gem/'+lot.sku
+ assert.match(await (await request(product)).text(),/"price":280/)
+ db.save('lot',lot.sku,{...lot,listed:false},1)
+ assert.equal((await request(product)).status,404)
+ assert.ok(!(await (await request('/sitemap.xml')).text()).includes(lot.sku))
+ assert.match(await (await request('/robots.txt')).text(),/Sitemap:/)
+ assert.match(await (await request('/?preview=sage')).text(),/noindex/)
+})
 const src=Buffer.from(Array.from({length:60},(_,i)=>JSON.stringify({
  id:'test-'+i,mineral:'Сапфир',primary_color:'Синий',weight_ct:1.2,price_eur:120+i,eur_per_ct:(120+i)/1.2,
  statistical_eligible:true,source_url:'https://example.org/'+i,status:'Предложение'
@@ -155,6 +185,8 @@ test('Worker build requires the configured owner and keeps uploaded snapshots pr
   return r
  }
  const auth=JSON.stringify({user:'admin',password:env.INITIAL_PASSWORD})
+ assert.match(await (await call('/de-at/gem/GEM-013')).text(),/Blauer Saphir/)
+ assert.equal((await call('/')).status,200)
  assert.equal((await call('/api/admin/login',auth,false)).status,403)
  assert.equal((await call('/api/admin/market')).status,401)
  assert.match((await call('/api/admin/login',auth)).headers.get('Set-Cookie'),/Secure/)

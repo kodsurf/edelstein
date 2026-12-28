@@ -1,10 +1,11 @@
+import {regions,homePath,stonePath,stoneName,stoneNotes} from './regions.js'
+import {extend} from './locale.js'
 const $=s=>document.querySelector(s),root=$('#app'),dialog=$('#modal')
 const esc=s=>String(s??'').replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]))
-const langs=['et','en','ru']
-let lang=localStorage.getItem('edel.lang')||navigator.language.slice(0,2)
-if(!langs.includes(lang))lang='en'
+const langs=Object.keys(regions)
+const lang=langs.find(k=>homePath(k)===location.pathname)||'et'
 const t=(...texts)=>texts[langs.indexOf(lang)]
-const name=x=>esc(t(...x.names)),note=x=>esc(t(...x.notes))
+const name=x=>esc(stoneName(lang,x)),note=x=>esc(stoneNotes(lang,x))
 const lex={
  collection:['Kollektsioon','Collection','Коллекция'],source:['Kivi tellimine','Personal sourcing','Подбор камня'],contact:['Kontakt','Contact','Контакты'],
  fav:['Lemmikud','Favourites','Избранное'],all:['Kõik','All stones','Все камни'],EE:['Laos Eestis','In stock in Estonia','На складе в Эстонии'],AT:['Laos Austrias','In stock in Austria','На складе в Австрии'],order:['Ettetellimisel','Pre-order','На предзаказ'],
@@ -21,6 +22,7 @@ const lex={
  consent:['Kasutan su kontaktandmeid päringule vastamiseks.','I’ll use your contact details to reply to this enquiry.','Я использую ваши контакты, чтобы ответить на запрос.'],
  orderInfo:['Ettetellimisel. Täpsustame saadavuse ja hinna enne ostu.','Pre-order. I’ll confirm availability and price before purchase.','Предзаказ. До покупки я уточню наличие и цену.'],
 }
+extend(lex)
 const L=k=>t(...lex[k])
 const wa=msg=>'https://wa.me/37253323429?text='+encodeURIComponent(msg||L('custom'))
 const svg=(path,size=20)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`
@@ -36,8 +38,8 @@ const favourite=x=>`<button aria-label="${L('fav')} ${x.sku}" class="heart" data
 const close=()=>`<button class="close" aria-label="${L('close')}" data-close>×</button>`
 const custom=()=>`<div class="personal"><div class="eyebrow">Sri Lanka</div><h2>${L('custom')}</h2><p>${L('trip')}</p><button class="action" data-request="">${L('plan')}</button></div>`
 function paint(){
- document.documentElement.lang=lang
- document.title='Edelstein · '+L('title')+' '+L('subtitle')
+ document.documentElement.lang=regions[lang][0]
+
  root.innerHTML=`<header><div class="wrap bar">${logo}<nav><a href="#collection">${L('collection')}</a><a href="#sourcing">${L('source')}</a><a href="#contact">${L('contact')}</a></nav>
  <div class="tools"><button id="saved" aria-pressed="${favsOnly}" aria-label="${L('fav')}">${heart}<small>${favs.size||''}</small></button><select id="lang" aria-label="Language">${langs.map(k=>`<option ${k===lang?'selected':''} value="${k}">${k.toUpperCase()}</option>`).join('')}</select><a class="whats" href="${wa()}" aria-label="WhatsApp">${messageIcon}<span>WhatsApp</span></a></div></div></header>
  <section class="hero"><div class="showcase"></div><div class="wrap"><div class="copy"><div class="eyebrow">${L('eyebrow')}</div><h1>${L('title')}<br><em>${L('subtitle')}</em></h1><p>${L('intro')}</p><a href="#collection" class="action">${L('browse')}</a></div></div></section>
@@ -45,7 +47,7 @@ function paint(){
  <div id="stocks"></div><div id="results"></div></main>
  <section id="sourcing"><div class="wrap pair"><div class="feature"></div>${custom()}</div></section>
  <footer id="contact"><div class="wrap"><div class="row">${logo}<span>${L('visit')}</span></div><div class="links"><a href="${wa()}">WhatsApp <b>+372 53323429</b></a><a href="tel:+37256111664">${L('calls')} <b>+372 56111664</b></a><a href="mailto:evgenipotulov@gmail.com">E-mail <b>evgenipotulov@gmail.com</b></a><a href="https://instagram.com/edelstein_srilanka">Instagram <b>@edelstein_srilanka</b></a></div></div></footer>`
- $('#lang').onchange=e=>{lang=e.target.value;localStorage.setItem('edel.lang',lang);paint()}
+ $('#lang').onchange=e=>location.assign(homePath(e.target.value)+location.search)
  $('#query').oninput=e=>{query=e.target.value;grid()}
  $('#type').onchange=e=>{type=e.target.value;grid()}
  $('#saved').onclick=()=>{favsOnly=!favsOnly;stock='all';type=query='';paint();$('#collection').scrollIntoView()}
@@ -59,11 +61,11 @@ function hero(){
  $('.showcase').innerHTML=x?`<button class="macro" data-sku="${x.sku}"><img fetchpriority="high" alt="${name(x)}" src="${x.photos[0]}"></button><div class="caption"><button data-sku="${x.sku}">${name(x)} <span>·</span> ${weight(x)}</button><div class="dots">${parts.map((g,i)=>`<button data-slide="${i}" aria-label="${name(g)}" aria-pressed="${x===g}"></button>`).join('')}</div></div>`:''
 }
 function grid(){
- const matched=lots.filter(x=>(!favsOnly||favs.has(x.sku))&&(!type||x.type===type)&&[x.sku,...x.names].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+ const matched=lots.filter(x=>(!favsOnly||favs.has(x.sku))&&(!type||x.type===type)&&[x.sku,stoneName(lang,x),...x.names].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
  const sel=matched.filter(x=>stock==='all'||x.stock===stock)
  $('#count').textContent=sel.length
  $('#stocks').innerHTML=['all','EE','AT','order'].map(k=>`<button data-stock="${k}" aria-pressed="${stock===k}">${L(k)} <small>${k==='all'?matched.length:matched.filter(x=>x.stock===k).length}</small></button>`).join('')
- $('#results').innerHTML=(stock==='order'&&!favsOnly?custom():'')+(sel.length?`<div class="grid">${sel.map(x=>`<article><button class="card" data-sku="${x.sku}"><div class="picture"><img loading="lazy" src="${x.photos[0]}" alt="${name(x)}"></div><div class="meta">${L(x.stock)}<span>${x.sku}</span></div><h3>${name(x)}</h3><div class="row"><span>${weight(x)}</span><b>${price(x)}</b></div></button>${favourite(x)}</article>`).join('')}</div>`:stock==='order'&&!favsOnly&&!query&&!type?'':`<div class="empty"><p>${stock==='AT'&&!lots.some(x=>x.stock==='AT')?L('noat'):L('empty')}</p><button class="underline" data-reset>${L('reset')}</button></div>`)
+ $('#results').innerHTML=(stock==='order'&&!favsOnly?custom():'')+(sel.length?`<div class="grid">${sel.map(x=>`<article><a class="card" href="${stonePath(lang,x)}"><div class="picture"><img loading="lazy" src="${x.photos[0]}" alt="${name(x)}"></div><div class="meta">${L(x.stock)}<span>${x.sku}</span></div><h3>${name(x)}</h3><div class="row"><span>${weight(x)}</span><b>${price(x)}</b></div></a>${favourite(x)}</article>`).join('')}</div>`:stock==='order'&&!favsOnly&&!query&&!type?'':`<div class="empty"><p>${stock==='AT'&&!lots.some(x=>x.stock==='AT')?L('noat'):L('empty')}</p><button class="underline" data-reset>${L('reset')}</button></div>`)
  $('#saved small').textContent=favs.size||''
  const source=document.querySelector('nav a[href="#sourcing"],nav a[data-source]');source.dataset.source='';source.href=$('#results .personal')?'#results':'#sourcing'
 }
@@ -73,8 +75,8 @@ function show(content){
  dialog.scrollTop=0
 }
 function detail(x){
- const text=L('info')+' · '+x.sku+' · '+t(...x.names)+' · '+weight(x)
- show(`<div class="detail"><div><a id="view" href="${x.photos[0]}" target="_blank" rel="noopener"><img id="large" src="${x.photos[0]}" alt="${name(x)}"></a><div class="thumbs">${x.video?`<button data-video="${x.video}" aria-label="Video">▶</button>`:''}${x.photos.map((p,i)=>`<button data-pic="${p}" aria-pressed="${!i}"><img src="${p}" alt="${i+1}"></button>`).join('')}</div></div><div class="description"><div class="eyebrow">${x.sku}</div><h2>${name(x)}</h2><h3>${weight(x)}</h3><p>${note(x)}</p>${x.cert?`<p class="cert">${esc(x.cert)}</p>`:''}<p>${L(x.stock==='order'?'orderInfo':x.stock)}</p><h3>${price(x)}</h3><div class="buttons"><button class="action" data-request="${x.sku}">${L('form')}</button>${favourite(x)}</div><p><a class="underline" href="${wa(text)}">WhatsApp</a> &nbsp; <a class="underline" href="mailto:evgenipotulov@gmail.com?subject=Edelstein%20${x.sku}&body=${encodeURIComponent(text)}">E-mail</a></p></div></div>`)
+ const text=L('info')+' · '+x.sku+' · '+stoneName(lang,x)+' · '+weight(x)
+ show(`<div class="detail"><div><a id="view" href="${x.photos[0]}" target="_blank" rel="noopener"><img id="large" src="${x.photos[0]}" alt="${name(x)}"></a><div class="thumbs">${x.video?`<button data-video="${x.video}" aria-label="Video">▶</button>`:''}${x.photos.map((p,i)=>`<button data-pic="${p}" aria-pressed="${!i}"><img src="${p}" alt="${i+1}"></button>`).join('')}</div></div><div class="description"><a class="eyebrow underline" href="${stonePath(lang,x)}">${x.sku} ↗</a><h2>${name(x)}</h2><h3>${weight(x)}</h3><p>${note(x)}</p>${x.cert?`<p class="cert">${esc(x.cert)}</p>`:''}<p>${L(x.stock==='order'?'orderInfo':x.stock)}</p><h3>${price(x)}</h3><div class="buttons"><button class="action" data-request="${x.sku}">${L('form')}</button>${favourite(x)}</div><p><a class="underline" href="${wa(text)}">WhatsApp</a> &nbsp; <a class="underline" href="mailto:evgenipotulov@gmail.com?subject=Edelstein%20${x.sku}&body=${encodeURIComponent(text)}">E-mail</a></p></div></div>`)
 }
 function enquire(sku){
  show(`<form id="ask"><div class="eyebrow">Edelstein ${sku}</div><h2>${sku?L('form'):L('custom')}</h2>
@@ -109,7 +111,10 @@ async function refresh(){
  const theme=['emerald','sage','sapphire','wine','graphite'].includes(preview)?preview:r.headers.get('X-Store-Theme')
  document.documentElement.dataset.theme=theme||'emerald'
  document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--blue').trim()
- if(!root.innerHTML||JSON.stringify(fresh)!==JSON.stringify(lots)){lots=fresh;paint()}
+ if(!root.querySelector("#lang")||JSON.stringify(fresh)!==JSON.stringify(lots)){lots=fresh;paint()}
 }
-refresh().catch(()=>{root.textContent=L('fail')})
+refresh().then(()=>{
+ const sku=new URLSearchParams(location.search).get('ask')
+ if(sku&&lots.some(x=>x.sku===sku))enquire(sku)
+}).catch(console.error)
 window.addEventListener('focus',()=>{if(!dialog.open)refresh().catch(()=>{})})
