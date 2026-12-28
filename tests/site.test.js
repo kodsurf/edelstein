@@ -8,6 +8,24 @@ import {serve} from '../server/app.js'
 import {localStore} from '../server/local.js'
 import {parseData,filterRows,stats,histogram,diff,groups} from '../admin/stats.js'
 const origin='http://127.0.0.1:4173'
+// Recommended launch prices, EUR per lot (28 December 2026).
+const launchPrices={
+  "GEM-013": 375,
+  "GEM-020": 750,
+  "GEM-014": 180,
+  "GEM-015": 399,
+  "GEM-019": 565,
+  "GEM-011": 399,
+  "GEM-018": 455,
+  "GEM-009": 159,
+  "GEM-008": 87,
+  "GEM-006": 99,
+  "GEM-010": 90,
+  "GEM-004": 249,
+  "GEM-007": 230,
+  "GEM-017": 275,
+  "GEM-016": 249
+}
 test('Localized sitemap, product visibility, metadata and HTML without JS',async t=>{
  const {request,db}=isolated(t)
  const sitemap=await (await request('/sitemap.xml')).text()
@@ -27,7 +45,12 @@ test('Localized sitemap, product visibility, metadata and HTML without JS',async
    assert.ok(!html.includes('undefined'))
    if(path.includes('/gem/')){
      assert.equal(schema['@type'],'Product')
-     assert.ok(!schema.offers)
+     const expected=launchPrices[path.split('/').at(-1)] ?? null
+     if(expected===null)assert.ok(!schema.offers)
+     else {
+       assert.equal(schema.offers.price,expected)
+       assert.equal(schema.offers.priceCurrency,'EUR')
+     }
    }else assert.equal(html.match(/class="card"/g).length,20)
  }
  const lot=db.catalog()[0]
@@ -69,7 +92,7 @@ test('Public routes give all catalog pictures, translations and video and keep p
  assert.equal(catalog.filter(x=>x.video).length,4)
  for(const x of catalog){
    assert.equal(x.names.length,3);assert.equal(x.notes.length,3)
-   assert.equal(x.stock,'EE');assert.equal(x.price,null)
+   assert.equal(x.stock,'EE');assert.equal(x.price,launchPrices[x.sku]??null)
    for(const url of [...x.photos,x.video].filter(Boolean)){const r=await request(url);assert.equal(r.status,200);assert.ok((await r.arrayBuffer()).byteLength>1000)}
  }
  const html=await (await request('/')).text(),script=await (await request('/store.js')).text()
