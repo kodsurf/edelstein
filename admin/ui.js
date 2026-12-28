@@ -10,7 +10,7 @@ export async function api(path,body,headers={}){
  const upload=body instanceof Blob||body instanceof ArrayBuffer
  const r=await fetch('/api/admin/'+path,body===undefined?{}:{method:'POST',headers:upload?headers:{'Content-Type':'application/json'},body:upload?body:JSON.stringify(body)})
  if(r.status===401){location.replace('/admin');throw Error('Войдите заново')}
- if(!r.ok){let info=await r.json().catch(()=>null);throw Error(info?.error||(r.status===404?'Предыдущей версии пока нет':'Ошибка запроса '+r.status))}
+ if(!r.ok){let info=await r.json().catch(()=>null);throw Object.assign(Error(info?.error||(r.status===404?'Предыдущей версии пока нет':'Ошибка запроса '+r.status)),{status:r.status})}
  return path.startsWith('market')&&body===undefined?r.arrayBuffer():r.json()
 }
 export function edit(title,html){
