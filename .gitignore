@@ -1,0 +1,6 @@
+private/
+.sites-checkout/
+.env*
+dist/
+*.log
+node_modules/
