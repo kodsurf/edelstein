@@ -1,3 +1,4 @@
+import {aboutSection} from './about.js'
 import {collections,sectionLinks,collectionMenu,collectionPage} from './collections.js'
 import {regions,homePath,stonePath,stoneName,stoneNotes} from '../public/regions.js'
 const domain='https://edelstein-gems.ee'
@@ -55,6 +56,6 @@ export async function storefront(url,db){
  ${image?`<meta property="og:image" content="${domain+image}"><link rel="preload" as="image" href="${image}">`:''}
  ${url.searchParams.has('preview')||url.searchParams.has('ask')?'<meta name="robots" content="noindex,follow">':''}
  <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...structured}).replaceAll('<','\\u003c')}</script>
- <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"></head><body><div id="app">${bar+body}</div>
+ <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"></head><body><div id="app">${bar+body}${item?'':aboutSection(lang)}</div>
  ${item?'':'<dialog id="modal"></dialog><script type="module" src="/store.js"></script>'}</body></html>`)
 }

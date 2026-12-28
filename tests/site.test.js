@@ -20,7 +20,8 @@ test('Localized sitemap, product visibility, metadata and HTML without JS',async
    const html=await response.text()
    assert.ok(html.includes('rel="canonical" href="'+url+'"'))
    assert.equal(html.match(/rel="alternate"/g).length,7)
-   if(path.endsWith('/watches/'))continue
+   if(path.endsWith('/watches/')){assert.ok(!html.includes('id="about"'));continue}
+   if(!path.includes('/gem/'))assert.match(html,/id="about"/)
    const schema=JSON.parse(html.match(/application\/ld\+json">(.*?)<\/script>/)[1])
    assert.equal(schema.url,url)
    assert.ok(!html.includes('undefined'))

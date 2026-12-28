@@ -23,6 +23,8 @@ const lex={
  orderInfo:['Ettetellimisel. Täpsustame saadavuse ja hinna enne ostu.','Pre-order. I’ll confirm availability and price before purchase.','Предзаказ. До покупки я уточню наличие и цену.'],
 }
 extend(lex)
+lex.intro.splice(0,3,'Vali kivi meie kollektsioonist või kirjelda, millist vääriskivi otsid.','Choose from our private collection or tell us what you are looking for.','Выберите камень из нашей личной коллекции или расскажите, какой камень вы ищете.')
+lex.trip=['Kirjelda soovitud värvi, lihvi, kaalu ja eelarvet. Kui kivi on mõeldud olemasolevasse ehtesse, lisa ka mõõdud.','Tell us your preferred colour, cut, carat weight and budget. For an existing setting, include its dimensions.','Укажите оттенок, огранку, вес и бюджет. Если камень нужен для готовой оправы, добавьте размеры в миллиметрах.','Norādiet toni, slīpējumu, svaru un budžetu. Ja ietvars jau ir, pievienojiet tā izmērus.','Nurodykite atspalvį, šlifavimą, svorį ir biudžetą. Jei jau turite apsodą, pridėkite jo matmenis.','Nennen Sie uns Farbe, Schliff, Karatgewicht und Budget. Für eine vorhandene Fassung geben Sie bitte auch die Maße an.']
 const L=k=>t(...lex[k])
 const wa=msg=>'https://wa.me/37253323429?text='+encodeURIComponent(msg||L('custom'))
 const svg=(path,size=20)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`
@@ -37,6 +39,8 @@ const price=x=>x.price==null?L('ask'):x.price.toLocaleString(lang,{style:'curren
 const favourite=x=>`<button aria-label="${L('fav')} ${x.sku}" class="heart" data-fav="${x.sku}" aria-pressed="${favs.has(x.sku)}">${heart}</button>`
 const close=()=>`<button class="close" aria-label="${L('close')}" data-close>×</button>`
 const custom=()=>`<div class="personal"><div class="eyebrow">Sri Lanka</div><h2>${L('custom')}</h2><p>${L('trip')}</p><button class="action" data-request="">${L('plan')}</button></div>`
+const story=document.querySelector('#about')?.outerHTML||''
+const aboutLabel=document.querySelector('#about .eyebrow')?.textContent
 const menu=document.querySelector('.collections')?.outerHTML
 let collectionRevision=document.documentElement.dataset.collections
 function paint(){
@@ -48,7 +52,7 @@ function paint(){
  <main class="wrap" id="collection"><div class="row heading"><h2>${L(favsOnly?'fav':'collection')} <sup id="count"></sup></h2><div class="controls"><label>${magnify}<input type="search" id="query" placeholder="${L('search')}" value="${esc(query)}"></label><select id="type" aria-label="${L('types')}">${['','sapphire','spinel','emerald','amethyst','aqua','other'].map(k=>`<option value="${k}" ${type===k?'selected':''}>${L(k||'types')}</option>`).join('')}</select></div></div>
  <div id="stocks"></div><div id="results"></div></main>
  <section id="sourcing"><div class="wrap pair"><div class="feature"></div>${custom()}</div></section>
- <footer id="contact"><div class="wrap"><div class="row">${logo}<span>${L('visit')}</span></div><div class="links"><a href="${wa()}">WhatsApp <b>+372 53323429</b></a><a href="tel:+37256111664">${L('calls')} <b>+372 56111664</b></a><a href="mailto:evgenipotulov@gmail.com">E-mail <b>evgenipotulov@gmail.com</b></a><a href="https://instagram.com/edelstein_srilanka">Instagram <b>@edelstein_srilanka</b></a></div></div></footer>`
+ ${story}<footer id="contact"><div class="wrap"><div class="row">${logo}<span>${L('visit')}</span></div><div class="links"><a href="#about">${aboutLabel}</a><a href="${wa()}">WhatsApp <b>+372 53323429</b></a><a href="tel:+37256111664">${L('calls')} <b>+372 56111664</b></a><a href="mailto:evgenipotulov@gmail.com">E-mail <b>evgenipotulov@gmail.com</b></a><a href="https://instagram.com/edelstein_srilanka">Instagram <b>@edelstein_srilanka</b></a></div></div></footer>`
  $('#lang').onchange=e=>location.assign(homePath(e.target.value)+location.search)
  $('#query').oninput=e=>{query=e.target.value;grid()}
  $('#type').onchange=e=>{type=e.target.value;grid()}
