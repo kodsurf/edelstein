@@ -37,10 +37,12 @@ const price=x=>x.price==null?L('ask'):x.price.toLocaleString(lang,{style:'curren
 const favourite=x=>`<button aria-label="${L('fav')} ${x.sku}" class="heart" data-fav="${x.sku}" aria-pressed="${favs.has(x.sku)}">${heart}</button>`
 const close=()=>`<button class="close" aria-label="${L('close')}" data-close>×</button>`
 const custom=()=>`<div class="personal"><div class="eyebrow">Sri Lanka</div><h2>${L('custom')}</h2><p>${L('trip')}</p><button class="action" data-request="">${L('plan')}</button></div>`
+const menu=document.querySelector('.collections')?.outerHTML
+let collectionRevision=document.documentElement.dataset.collections
 function paint(){
  document.documentElement.lang=regions[lang][0]
 
- root.innerHTML=`<header><div class="wrap bar">${logo}<nav><a href="#collection">${L('collection')}</a><a href="#sourcing">${L('source')}</a><a href="#contact">${L('contact')}</a></nav>
+ root.innerHTML=`<header><div class="wrap bar">${logo}<nav>${menu||('<a href="#collection">'+L('collection')+'</a>')}<a href="#sourcing">${L('source')}</a><a href="#contact">${L('contact')}</a></nav>
  <div class="tools"><button id="saved" aria-pressed="${favsOnly}" aria-label="${L('fav')}">${heart}<small>${favs.size||''}</small></button><select id="lang" aria-label="Language">${langs.map(k=>`<option ${k===lang?'selected':''} value="${k}">${k.toUpperCase()}</option>`).join('')}</select><a class="whats" href="${wa()}" aria-label="WhatsApp">${messageIcon}<span>WhatsApp</span></a></div></div></header>
  <section class="hero"><div class="showcase"></div><div class="wrap"><div class="copy"><div class="eyebrow">${L('eyebrow')}</div><h1>${L('title')}<br><em>${L('subtitle')}</em></h1><p>${L('intro')}</p><a href="#collection" class="action">${L('browse')}</a></div></div></section>
  <main class="wrap" id="collection"><div class="row heading"><h2>${L(favsOnly?'fav':'collection')} <sup id="count"></sup></h2><div class="controls"><label>${magnify}<input type="search" id="query" placeholder="${L('search')}" value="${esc(query)}"></label><select id="type" aria-label="${L('types')}">${['','sapphire','spinel','emerald','amethyst','aqua','other'].map(k=>`<option value="${k}" ${type===k?'selected':''}>${L(k||'types')}</option>`).join('')}</select></div></div>
@@ -107,6 +109,7 @@ document.addEventListener('click',e=>{
 async function refresh(){
  const r=await fetch('/api/catalog');if(!r.ok)throw Error()
  const fresh=await r.json()
+ if(collectionRevision&&r.headers.get('X-Collections')&&r.headers.get('X-Collections')!==collectionRevision){location.reload();return}
  const preview=new URLSearchParams(location.search).get('preview')
  const theme=['emerald','sage','sapphire','wine','graphite'].includes(preview)?preview:r.headers.get('X-Store-Theme')
  document.documentElement.dataset.theme=theme||'emerald'

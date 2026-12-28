@@ -18,3 +18,5 @@ dialog{padding:0;border:0;border-radius:12px;width:min(95%,750px);color:inherit;
 .swatches input:checked+span{outline:3px solid #ac803e;outline-offset:3px;color:#ffe3ad}
 .swatches input:focus-visible+span{box-shadow:0 0 0 8px #bddcff}
 .themes a{text-decoration:underline}.themes .row{flex-wrap:wrap;gap:16px}.themes p{margin-top:12px}
+.collectionSettings .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #ddd}
+.collectionSettings input[type=number]{width:112px}.collectionSettings input[type=checkbox]{width:20px;height:20px;accent-color:#0c352d}.collectionSettings .inline{display:flex;gap:10px;align-items:center;cursor:pointer}.collectionSettings h3,.collectionSettings button{margin-top:20px}

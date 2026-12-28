@@ -1,4 +1,4 @@
-// Worker entry point. The build supplies serve(), combine(), seed, snapshot and pages.
+// Worker entry point. The build supplies serve(), combine(), seed and pages.
 export default {
  async fetch(request,env){
   const url=new URL(request.url),sql=env.DB,bucket=env.BUCKET
@@ -9,8 +9,8 @@ export default {
   const fromSeed=()=>new Response(Uint8Array.from(atob(snapshot),c=>c.charCodeAt(0))).body.pipeThrough(new DecompressionStream('gzip'))
   const db={
    ip:request.headers.get('cf-connecting-ip')||'anonymous',
-   owner:!!env.ADMIN_EMAIL&&!!env.INITIAL_PASSWORD&&request.headers.get('oai-authenticated-user-email')?.toLowerCase()===env.ADMIN_EMAIL.toLowerCase(),
-   initial:env.INITIAL_PASSWORD,
+   owner:!!env.ADMIN_EMAIL&&request.headers.get('oai-authenticated-user-email')?.toLowerCase()===env.ADMIN_EMAIL.toLowerCase(),
+   initial:env.INITIAL_PASSWORD, setup:!env.INITIAL_PASSWORD,
    get:async(k,id)=>decode(await sql.prepare(select+' AND id=?').bind(k,id).first()),
    list:async k=>(await sql.prepare(select).bind(k).all()).results.map(decode),
    async save(k,id,v,rev){
@@ -28,12 +28,12 @@ export default {
    writeMedia:(name,img)=>bucket.put('edelstein/media/'+name,img),
    async market(previous=false){
     const entry=await bucket.get(previous?backupKey:marketKey)
-    if(previous&&!entry)return null
-    return new Response(entry?.body||fromSeed(),{headers:{'Content-Type':'application/x-ndjson; charset=utf-8'}})
+    if(!entry)return null
+    return new Response(entry.body,{headers:{'Content-Type':'application/x-ndjson; charset=utf-8'}})
    },
    async writeMarket(bytes){
     const old=await db.market()
-    await bucket.put(backupKey,await old.arrayBuffer())
+    if(old)await bucket.put(backupKey,await old.arrayBuffer())
     await bucket.put(marketKey,bytes)
    }
   }

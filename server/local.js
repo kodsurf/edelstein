@@ -29,7 +29,7 @@ export function localStore(dir=path.join(root,'private')){
     catalog:()=>combine(seed,db.list('lot')),
     asset(p){
       if(p==='/')p='/index.html'
-      if(!/^\/(admin\/[\w.-]+\.(js|css|html)|g\/\d+-\d+\.(jpg|mp4)|[\w-]+\.(css|html|svg|js))$/.test(p))return null
+      if(!/^\/(admin\/[\w.-]+\.(js|css|html)|g\/\d+-\d+\.(jpg|mp4)|[\w-]+\.(css|html|svg|js|webp))$/.test(p))return null
       return file(path.join(root,p.startsWith('/admin/')?'':'public',p))
     },
     hasPhoto:p=>fs.existsSync(path.join(p.startsWith('/g/')?path.join(root,'public'):dir,p)),

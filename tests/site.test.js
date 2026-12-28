@@ -12,7 +12,7 @@ test('Localized sitemap, product visibility, metadata and HTML without JS',async
  const {request,db}=isolated(t)
  const sitemap=await (await request('/sitemap.xml')).text()
  const urls=Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1])
- assert.equal(new Set(urls).size,126)
+ assert.equal(new Set(urls).size,132)
  for(const url of urls){
    const path=new URL(url).pathname
    const response=await request(path)
@@ -20,6 +20,7 @@ test('Localized sitemap, product visibility, metadata and HTML without JS',async
    const html=await response.text()
    assert.ok(html.includes('rel="canonical" href="'+url+'"'))
    assert.equal(html.match(/rel="alternate"/g).length,7)
+   if(path.endsWith('/watches/'))continue
    const schema=JSON.parse(html.match(/application\/ld\+json">(.*?)<\/script>/)[1])
    assert.equal(schema.url,url)
    assert.ok(!html.includes('undefined'))
@@ -165,7 +166,6 @@ test('Price breakdown keeps extremes, ties, exact bins, offers and sales indepen
 })
 
 test('Worker build requires the configured owner and keeps uploaded snapshots private',async ()=>{
- const snapshotBytes=fs.existsSync('private/edelstein_market_raw.jsonl')?fs.readFileSync('private/edelstein_market_raw.jsonl'):Buffer.alloc(0)
  const {default:worker}=await import('../dist/server/index.js')
  const state=new Map(),objects=new Map()
  const env={ADMIN_EMAIL:'owner@example.org',INITIAL_PASSWORD:crypto.randomUUID(),DB:{
@@ -177,6 +177,9 @@ test('Worker build requires the configured owner and keeps uploaded snapshots pr
      state.set(k+'/'+id,{value,rev:(rev||0)+1});return {meta:{changes:1}}}
    }}}}
  },BUCKET:{get:async k=>objects.has(k)?{body:objects.get(k)}:null,put:async(k,v)=>objects.set(k,v)}}
+ const snapshotBytes=src
+ assert.ok(!fs.readFileSync('server/build.js','utf8').includes('private/'))
+ objects.set('edelstein/market.jsonl',snapshotBytes)
  const base='https://example.org'
  let cookie=''
  const call=async(path,body,owner=true)=>{
@@ -210,4 +213,30 @@ test('Only the owner can persist a validated storefront theme',async t=>{
    assert.equal((await request('/api/catalog')).headers.get('X-Store-Theme'),name)
    assert.equal((await request(url,{name,revision})).status,409)
  }
+})
+
+test('Collection visibility and prices are independent of gems',async t=>{
+ const {request,login}=isolated(t)
+ const path='/api/admin/collections',config={watches:false,porcelain:true,revision:0,prices:[null,115,79,149]}
+ const catalog=await (await request('/api/catalog')).text()
+ assert.equal((await request(path,config)).status,401)
+ for(const prefix of ['/','/ru/','/en/','/lv/','/lt/','/de-at/']){
+   const html=await (await request(prefix+'watches/')).text()
+   assert.equal(html.match(/class="timepiece"/g).length,4)
+   assert.equal((await request(prefix+'porcelain/')).status,404)
+   for(const [,src] of html.matchAll(/src="(\/watch-\d+.webp)"/g))assert.equal((await request(src)).status,200)
+ }
+ await login()
+ assert.equal((await request(path,{...config,prices:[]})).status,400)
+ assert.equal((await request(path,config)).status,200)
+ assert.equal((await request(path,config)).status,409)
+ assert.equal((await request('/ru/watches/')).status,404)
+ assert.equal((await request('/ru/porcelain/')).status,200)
+ assert.doesNotMatch(await (await request('/sitemap.xml')).text(),/watches/)
+ assert.doesNotMatch(await (await request('/')).text(),/watches/)
+ assert.equal((await request(path,{...config,revision:1,porcelain:false})).status,200)
+ assert.doesNotMatch(await (await request('/')).text(),/class="collections"/)
+ assert.equal((await request(path,{...config,revision:2,watches:true})).status,200)
+ assert.match(await (await request('/ru/watches/')).text(),/Цена по запросу/)
+ assert.equal(await (await request('/api/catalog')).text(),catalog)
 })

@@ -197,6 +197,20 @@ export async function market(){
   area.innerHTML='<p>Читаю базу цен…</p>'
   const bytes=await api('market')
   hash=await sha(bytes);data=parseData(bytes);mount()
- }catch(e){data=null;area.innerHTML='<p role="alert">'+esc(e.message)+'</p><button id="retry">Повторить</button>';$('#retry').onclick=market}
+ }catch(e){data=null;area.innerHTML='<p role="alert">'+esc(e.message)+'</p><button id="retry">Повторить</button>';$('#retry').onclick=market
+  if(e.status===404){
+   area.innerHTML='<h2>Рыночная база</h2><p>В хранилище нет данных. Выберите файл JSONL для первого импорта.</p><input id="firstMarket" type="file" accept=".jsonl">'
+   $('#firstMarket').onchange=async event=>{
+    const file=event.target.files[0]
+    if(!file)return
+    try{
+     const bytes=await file.arrayBuffer()
+     const rows=parseData(bytes)
+     if(!confirm('Загрузить записей: '+rows.length+'?'))return
+     await api('market',bytes,{'Content-Type':'application/x-ndjson','If-Match':'empty'})
+     await market()
+    }catch(err){alertUser(err.message)}
+   }
+  }}
  finally{loading=false}
 }

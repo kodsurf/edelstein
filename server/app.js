@@ -1,3 +1,4 @@
+import {collections} from './collections.js'
 import {storefrontPath,storefront} from './seo.js'
 const encoder=new TextEncoder()
 const hex=bytes=>Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')
@@ -65,8 +66,8 @@ async function route(request,db){
   if(!post&&storefrontPath(p))return storefront(url,db)
   const theme=async()=>await db.get('settings','theme')||{name:'emerald',revision:0}
   if(!post&&p==='/api/catalog'){
-    const [lots,style]=await Promise.all([db.catalog(),theme()])
-    return json(lots.filter(x=>x.listed),200,{'X-Store-Theme':style.name})
+    const [lots,style,c]=await Promise.all([db.catalog(),theme(),collections(db)])
+    return json(lots.filter(x=>x.listed),200,{'X-Store-Theme':style.name,'X-Collections':c.revision})
   }
   const now=Date.now()
   async function throttle(type,limit){
@@ -95,7 +96,13 @@ async function route(request,db){
   const sid=request.headers.get('Cookie')?.match(/(?:^|;\s*)edel_session=([a-f0-9]{64})(?:;|$)/)?.[1]
   const current=account&&sid&&account.expires>now&&equal(await digest(sid),account.session)
   const cookie=(v,t)=>'edel_session='+v+'; Path=/; SameSite=Strict; HttpOnly; Max-Age='+t+(url.protocol==='https:'?'; Secure':'')
-  if(!post&&(p==='/admin'||p==='/admin/'))return db.asset(current?'/admin/panel.html':'/admin/login.html')
+  if(!post&&(p==='/admin'||p==='/admin/')){
+    if(!account&&db.setup){
+      const html=await db.asset('/admin/login.html').text()
+      return new Response(html.replace('Вход в панель','Создайте логин и пароль').replace('current-password','new-password" minlength="12').replace('Пароль<input','Пароль от 12 символов<input').replace('>Войти<','>Создать и войти<'),{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}})
+    }
+    return db.asset(current?'/admin/panel.html':'/admin/login.html')
+  }
   if(!post&&['/admin/base.css','/admin/login.js'].includes(p))return db.asset(p)
   if(post&&p==='/api/admin/login'){
     const b=await payload(request)
@@ -105,7 +112,8 @@ async function route(request,db){
     let auth=account
     if(!auth){
       const salt=random()
-      auth={user:'admin',salt,hash:await hash(db.initial,salt),needsChange:true,revision:0}
+      if(db.setup&&(password.length<12||password===user))deny(400,'Задайте пароль от 12 символов, отличный от логина')
+      auth=db.setup?{user,salt,hash:await hash(password,salt),needsChange:false,revision:0}:{user:'admin',salt,hash:await hash(db.initial,salt),needsChange:true,revision:0}
     }
     const check=await hash(password,auth.salt)
     if(!equal(check,auth.hash)||user!==auth.user)deny(401,'Неверный логин или пароль')
@@ -129,7 +137,14 @@ async function route(request,db){
     await db.save('auth','main',{user,salt,hash:await hash(password,salt),needsChange:false},account.revision)
     return json({ok:true},200,{'Set-Cookie':cookie('',0)})
   }
-  if(!post&&p==='/api/admin/state')return json({user:account.user,needsChange:account.needsChange,theme:await theme(),lots:await db.catalog(),leads:await db.list('lead')})
+  if(!post&&p==='/api/admin/state')return json({user:account.user,needsChange:account.needsChange,theme:await theme(),collections:await collections(db),lots:await db.catalog(),leads:await db.list('lead')})
+  if(post&&p==='/api/admin/collections'){
+    const {watches,porcelain,prices,revision}=await payload(request)
+    if(typeof watches!=='boolean'||typeof porcelain!=='boolean'||!Number.isSafeInteger(revision)||revision<0||
+      !Array.isArray(prices)||prices.length!==4||!prices.every(n=>n===null||Number.isSafeInteger(n)&&n>0&&n<=1000000))deny(400,'Проверьте цены и настройки')
+    await db.save('settings','collections',{watches,porcelain,prices},revision)
+    return json({watches,porcelain,prices,revision:revision+1})
+  }
   if(post&&p==='/api/admin/theme'){
     const b=await payload(request)
     const name=pick(b.name,['emerald','sage','sapphire','wine','graphite'])

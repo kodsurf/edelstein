@@ -29,3 +29,15 @@ a.card{display:block}
 .stonePage img,.stonePage video{max-height:72vh;width:100%;object-fit:contain}
 .stonePage>div:last-child{position:sticky;top:24px}
 @media(max-width:760px){.stonePage{display:flex;flex-direction:column}.stonePage>div:first-child{width:100%;display:flex;overflow:auto;scroll-snap-type:x mandatory}.stonePage>div:first-child>*{flex:0 0 92%;scroll-snap-align:start}.stonePage>div:last-child{position:static}}
+.collections{position:relative;z-index:8}
+.collections summary{cursor:pointer;list-style:none}.collections summary::-webkit-details-marker{display:none}
+.collections summary:after{content:"⌄";margin-left:.4em;color:var(--gold)}
+.collections[open] summary,.seoBar a[aria-current]{color:var(--gold)}
+.collections>div,.seoBar .collections>div{display:grid;gap:0;position:absolute;top:calc(100% + 10px);left:0;min-width:180px;background:#fff;color:var(--tone);box-shadow:0 8px 30px #0002;padding:6px;border-radius:4px;justify-content:stretch}
+.collections>div a{padding:10px 14px}.collections>div a:hover{background:var(--mist);color:var(--tone)}
+.gallery{max-width:1150px;padding:38px 0 80px}.gallery h1{font-size:clamp(3rem,6vw,6rem);margin:36px 0 14px}.gallery>p,.watchCopy p{color:var(--muted)}
+.timepiece{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center;padding:42px 0;border-top:1px solid var(--line)}
+.gallery>p{margin-bottom:32px}.watchMedia{position:relative}.watchMedia img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px}.watchMedia a{cursor:zoom-in}
+.watchMedia a+a{position:absolute;right:4%;bottom:4%;width:24%;border:3px solid white;border-radius:6px;box-shadow:0 3px 12px #0004}
+.watchCopy{display:grid;gap:19px;justify-items:start}.watchCopy h2{font-size:clamp(2rem,4vw,3.4rem)}.watchCopy strong{font-size:1.4rem}.watchCopy .buttons{flex-wrap:wrap;gap:16px}
+@media(max-width:760px){.timepiece{grid-template-columns:1fr;gap:24px;padding:28px 0}.gallery{padding-top:22px}.seoBar .collections>div{left:auto;right:0}.bar nav{flex-wrap:wrap}.watchCopy{gap:12px}}

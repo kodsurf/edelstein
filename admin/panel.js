@@ -27,6 +27,7 @@ async function reload(){
  $('#settings').innerHTML=`<h1>Аккаунт</h1><form class="box account" method="post"><label>Логин<input name="user" value="${esc(state.user)}" maxlength="80" required autocomplete="username"></label><label>Текущий пароль<input type="password" name="old" autocomplete="current-password" required></label><label>Новый пароль, минимум 12 символов<input type="password" minlength="12" name="password" autocomplete="new-password" required></label><label>Повторите пароль<input type="password" name="again" autocomplete="new-password" required></label><p role="alert"></p><button class="primary" type="submit">Сохранить и войти заново</button></form>`
  submit($('#settings form'),async data=>{if(data.again!==data.password)throw Error('Пароли не совпадают');await api('account',data);location.replace('/admin')})
  mountThemes()
+ mountCollections()
  renderLots();renderLeads()
 }
 function mountThemes(){
@@ -124,3 +125,28 @@ function leadEditor(x){
 $('#lots .toolbar').oninput=renderLots
 $('#leads .toolbar').oninput=renderLeads
 reload().then(()=>showTab('lots')).catch(e=>alertUser(e.message))
+
+function mountCollections(){
+ const c=state.collections,form=document.createElement('form')
+ form.className='box themes collectionSettings'
+ form.innerHTML=`<h2>Коллекции</h2><p>Камни всегда доступны. Выключенные разделы исчезнут из меню и карты сайта. Их страницы перестанут открываться по ссылке.</p>
+ ${[['watches','Часы'],['porcelain','Фарфор']].map(([key,label])=>`<div class="row"><label class="inline"><input type="checkbox" name="${key}" ${c[key]?'checked':''}> ${label}</label>${c[key]?`<a target="_blank" rel="noopener" href="/ru/${key}/">Открыть ↗</a>`:'Скрыто'}</div>`).join('')}
+ <p>Фарфор пока без лотов. Если включить раздел, появится сообщение о подготовке коллекции.</p>
+ <h3>Цены на часы, €</h3><p>Пустое поле означает «Цена по запросу».</p>
+ ${['Poljot · шампань','Poljot · серебристый','Raketa','Emporio Armani AR60052'].map((name,i)=>`<label class="row">W-0${i+1} · ${name}<input type="number" step="1" min="1" max="1000000" value="${c.prices[i]??''}"></label>`).join('')}
+ <button type="submit" class="primary">Сохранить коллекции</button>`
+ $('#settings').prepend(form)
+ form.onsubmit=async e=>{
+   e.preventDefault()
+   const button=form.querySelector('button')
+   button.disabled=true
+   try{
+     const prices=Array.from(form.querySelectorAll('input[type=number]'),el=>el.value?el.valueAsNumber:null)
+     state.collections=await api('collections',{revision:c.revision,watches:form.elements.watches.checked,porcelain:form.elements.porcelain.checked,prices})
+     form.remove()
+     mountCollections()
+     alertUser('Настройки коллекций сохранены')
+   }catch(err){alertUser(err.message)}
+   finally{button.disabled=false}
+ }
+}

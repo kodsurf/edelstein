@@ -1,19 +1,24 @@
+import {collections,sectionLinks,collectionMenu,collectionPage} from './collections.js'
 import {regions,homePath,stonePath,stoneName,stoneNotes} from '../public/regions.js'
 const domain='https://edelstein-gems.ee'
 const languages=Object.keys(regions)
 const escapeHTML=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const reply=(body,type='text/html')=>new Response(body,{headers:{'Content-Type':type+'; charset=utf-8'}})
 export function storefrontPath(p){
- return ['/', '/index.html','/robots.txt','/sitemap.xml'].includes(p)||/^\/(?:(?:en|ru|lt|lv|de-at)(?:\/|$)|gem\/)/.test(p)
+ return ['/watches/','/porcelain/','/', '/index.html','/robots.txt','/sitemap.xml'].includes(p)||/^\/(?:(?:en|ru|lt|lv|de-at)(?:\/|$)|gem\/)/.test(p)
 }
 export async function storefront(url,db){
  const path=url.pathname
  if(path==='/robots.txt')return reply('User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: '+domain+'/sitemap.xml\n','text/plain')
  if(path==='/index.html'||languages.some(k=>homePath(k)===path+'/'))
    return new Response(null,{status:301,headers:{Location:(path==='/index.html'?'/':path+'/')+url.search}})
+ const sections=await collections(db)
+ for(const k of languages)for(const key of ['watches','porcelain']){
+   if(path===homePath(k)+key+'/')return collectionPage(k,key,sections,db)
+ }
  const lots=(await db.catalog()).filter(x=>x.listed)
  if(path==='/sitemap.xml'){
-   const paths=languages.flatMap(k=>[homePath(k),...lots.map(x=>stonePath(k,x))])
+   const paths=languages.flatMap(k=>[homePath(k),...sectionLinks(k,sections),...lots.map(x=>stonePath(k,x))])
    return reply('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(p=>'<url><loc>'+domain+p+'</loc></url>').join('')+'</urlset>','application/xml')
  }
  const lang=languages.find(k=>path===homePath(k)||path.startsWith(homePath(k)+'gem/'))
@@ -35,7 +40,7 @@ export async function storefront(url,db){
    :{'@type':'CollectionPage',name:heading,url:canonical,inLanguage:locale,mainEntity:{'@type':'ItemList',itemListElement:lots.map((x,i)=>({'@type':'ListItem',position:i+1,url:domain+stonePath(lang,x),name:label(x)}))}}
  const esc=escapeHTML
  const theme=(await db.get('settings','theme'))?.name||'emerald'
- const bar=`<header><div class="wrap seoBar"><a class="logo" href="${homePath(lang)}">EDELSTEIN</a><div>${languages.map(k=>`<a hreflang="${regions[k][0]}" href="${link(k)}">${k.toUpperCase()}</a>`).join(' ')}</div></div></header>`
+ const bar=`<header><div class="wrap seoBar"><a class="logo" href="${homePath(lang)}">EDELSTEIN</a>${collectionMenu(lang,sections)}<div>${languages.map(k=>`<a hreflang="${regions[k][0]}" href="${link(k)}">${k.toUpperCase()}</a>`).join(' ')}</div></div></header>`
  const body=item?`<main class="wrap stonePage"><div>${item.photos.map((p,i)=>`<a href="${p}"><img ${i?'loading="lazy"':''} src="${p}" alt="${esc(label(item))} · ${i+1}"></a>`).join('')}${item.video?`<video controls preload="none" src="${item.video}"></video>`:''}</div>
  <div><div class="eyebrow">${item.sku} · ${stock(item)}</div><h1>${esc(label(item))}</h1>
  <p lang="${['lv','lt','de'].includes(lang)&&stoneNotes(lang,item)===item.notes[1]?'en':lang}">${esc(stoneNotes(lang,item))}</p><p>${esc(item.cert)}</p><h2>${price(item)}</h2>
@@ -43,7 +48,7 @@ export async function storefront(url,db){
  <a href="https://wa.me/37253323429?text=${encodeURIComponent(action+' '+item.sku)}">WhatsApp</a>
  <a href="${homePath(lang)}#collection">← ${heading}</a></div></main>`:
  `<main class="wrap seoList"><h1>${heading}</h1><p>${intro}</p><div class="grid">${lots.map(x=>`<article><a class="card" href="${stonePath(lang,x)}"><div class="picture"><img loading="lazy" src="${x.photos[0]}" alt="${esc(stoneName(lang,x))}"></div><h3>${esc(label(x))}</h3>${stock(x)} · ${price(x)}</a></article>`).join('')}</div></main>`
- return reply(`<!doctype html><html lang="${locale}" data-theme="${esc(theme)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ return reply(`<!doctype html><html lang="${locale}" data-collections="${sections.revision}" data-theme="${esc(theme)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="#0c352d">
  <link rel="canonical" href="${canonical}">${[...languages,'default'].map(k=>`<link rel="alternate" hreflang="${regions[k]?.[0]||'x-default'}" href="${domain+link(k==='default'?'en':k)}">`).join('')}
  <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}">
