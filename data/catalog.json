@@ -1,0 +1,582 @@
+[
+  {
+    "sku": "GEM-013",
+    "type": "sapphire",
+    "weight": 1.1,
+    "approx": false,
+    "names": [
+      "Sinine safiir",
+      "Blue sapphire",
+      "Синий сапфир"
+    ],
+    "notes": [
+      "Ovaal, 6,59 × 4,89 × 3,85 mm. Raporti järgi kuumutamise tunnuseid ei ole.",
+      "Oval, 6.59 × 4.89 × 3.85 mm. The report notes no indications of heating.",
+      "Овал, 6,59 × 4,89 × 3,85 мм. В заключении признаков нагрева не отмечено."
+    ],
+    "cert": "LGL 122754",
+    "photos": [
+      "/g/13-0.jpg",
+      "/g/13-1.jpg",
+      "/g/13-2.jpg",
+      "/g/13-3.jpg",
+      "/g/13-4.jpg",
+      "/g/13-5.jpg",
+      "/g/13-6.jpg",
+      "/g/13-7.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  },
+  {
+    "sku": "GEM-020",
+    "type": "spinel",
+    "weight": 1.6,
+    "approx": false,
+    "names": [
+      "Erkroosa spinell",
+      "Vivid pink spinel",
+      "Ярко-розовая шпинель"
+    ],
+    "notes": [
+      "Padjalihv, vaarikapunased helgid. 6,74 × 6,09 × 4,61 mm.",
+      "Mixed brilliant cushion with raspberry flashes. 6.74 × 6.09 × 4.61 mm.",
+      "Кушон смешанной бриллиантовой огранки с малиновыми бликами. 6,74 × 6,09 × 4,61 мм."
+    ],
+    "cert": "London Gem Lab · LGL2512119113",
+    "photos": [
+      "/g/20-0.jpg",
+      "/g/20-1.jpg",
+      "/g/20-2.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  },
+  {
+    "sku": "GEM-014",
+    "type": "sapphire",
+    "weight": 1.1,
+    "approx": false,
+    "names": [
+      "Roheline safiir",
+      "Green sapphire",
+      "Зелёный сапфир"
+    ],
+    "notes": [
+      "Ümarate servade ja oliiviroheliste tahkudega safiir.",
+      "Softly rounded edges and olive-green facets.",
+      "Скруглённые края, оливково-зелёные грани."
+    ],
+    "cert": "",
+    "photos": [
+      "/g/14-0.jpg",
+      "/g/14-1.jpg",
+      "/g/14-2.jpg",
+      "/g/14-3.jpg",
+      "/g/14-4.jpg",
+      "/g/14-5.jpg",
+      "/g/14-6.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  },
+  {
+    "sku": "GEM-015",
+    "type": "spinel",
+    "weight": 2.11,
+    "approx": false,
+    "names": [
+      "Roosakasvioletne spinell",
+      "Pinkish-purple spinel",
+      "Розово-фиолетовая шпинель"
+    ],
+    "notes": [
+      "Ovaal, 8,7 × 6,9 × 3,9 mm. Raporti järgi kuumutamise tunnuseid ei ole.",
+      "Oval, 8.7 × 6.9 × 3.9 mm. No indications of heating in the report.",
+      "Овал, 8,7 × 6,9 × 3,9 мм. По данным GIT, признаков нагрева нет."
+    ],
+    "cert": "GIT",
+    "photos": [
+      "/g/15-0.jpg",
+      "/g/15-1.jpg",
+      "/g/15-2.jpg",
+      "/g/15-3.jpg",
+      "/g/15-4.jpg",
+      "/g/15-5.jpg",
+      "/g/15-6.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  },
+  {
+    "sku": "GEM-012",
+    "type": "sapphire",
+    "weight": 0.71,
+    "approx": false,
+    "names": [
+      "Roosakasvioletne safiir",
+      "Pinkish-purple sapphire",
+      "Розово-фиолетовый сапфир"
+    ],
+    "notes": [
+      "Kaal müüja andmetel. Kaal, töötlus ja raporti vastavus vajavad kinnitamist.",
+      "Seller-stated weight. Weight, treatment and report match need confirmation.",
+      "Вес со слов владельца. Вес, обработка и соответствие заключения камню требуют сверки."
+    ],
+    "cert": "Royal Gem Lab",
+    "photos": [
+      "/g/12-0.jpg",
+      "/g/12-1.jpg",
+      "/g/12-2.jpg",
+      "/g/12-3.jpg",
+      "/g/12-4.jpg",
+      "/g/12-5.jpg",
+      "/g/12-6.jpg",
+      "/g/12-8.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  },
+  {
+    "sku": "GEM-019",
+    "type": "aqua",
+    "weight": 12,
+    "approx": false,
+    "names": [
+      "Akvamariin",
+      "Aquamarine",
+      "Аквамарин"
+    ],
+    "notes": [
+      "Hele looduslik ristkülikukujuline akvamariin.",
+      "Pale natural aquamarine with a rectangular cut.",
+      "Светлый натуральный аквамарин прямоугольной огранки."
+    ],
+    "cert": "",
+    "photos": [
+      "/g/19-0.jpg",
+      "/g/19-1.jpg",
+      "/g/19-2.jpg",
+      "/g/19-3.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0,
+    "video": "/g/19-4.mp4"
+  },
+  {
+    "sku": "GEM-011",
+    "type": "sapphire",
+    "weight": 1.15,
+    "approx": false,
+    "names": [
+      "Safiiripaar",
+      "Blue sapphire pair",
+      "Пара синих сапфиров"
+    ],
+    "notes": [
+      "Kaks ümarat briljantlihvis safiiri, 0,55 ja 0,60 ct. Näidatud on kogukaal.",
+      "Round brilliant cuts, 0.55 and 0.60 ct. Weight is for the pair.",
+      "Два круглых сапфира бриллиантовой огранки, 0,55 и 0,60 ct. Указан вес пары."
+    ],
+    "cert": "",
+    "photos": [
+      "/g/11-0.jpg",
+      "/g/11-1.jpg",
+      "/g/11-2.jpg",
+      "/g/11-3.jpg",
+      "/g/11-4.jpg",
+      "/g/11-5.jpg",
+      "/g/11-6.jpg",
+      "/g/11-7.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  },
+  {
+    "sku": "GEM-005",
+    "type": "emerald",
+    "weight": 5,
+    "approx": false,
+    "names": [
+      "Smaragd",
+      "Emerald",
+      "Изумруд"
+    ],
+    "notes": [
+      "Sügavroheline. Praod täidetud klaasiga.",
+      "Deep green. Glass-filled fractures.",
+      "Насыщенный зелёный цвет. Трещины заполнены стеклом."
+    ],
+    "cert": "",
+    "photos": [
+      "/g/5-0.jpg",
+      "/g/5-1.jpg",
+      "/g/5-2.jpg",
+      "/g/5-3.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  },
+  {
+    "sku": "GEM-006",
+    "type": "spinel",
+    "weight": 1.2,
+    "approx": false,
+    "names": [
+      "Sinine spinell",
+      "Blue spinel",
+      "Синяя шпинель"
+    ],
+    "notes": [
+      "Naturaalne sinine spinell tumedamate tahkudega.",
+      "Natural blue spinel with darker facets.",
+      "Натуральная синяя шпинель с тёмными гранями."
+    ],
+    "cert": "",
+    "photos": [
+      "/g/6-0.jpg",
+      "/g/6-1.jpg",
+      "/g/6-2.jpg",
+      "/g/6-3.jpg",
+      "/g/6-4.jpg",
+      "/g/6-5.jpg",
+      "/g/6-6.jpg",
+      "/g/6-7.jpg",
+      "/g/6-8.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  },
+  {
+    "sku": "GEM-018",
+    "type": "amethyst",
+    "weight": 25.21,
+    "approx": false,
+    "names": [
+      "Ametüst",
+      "Amethyst",
+      "Аметист"
+    ],
+    "notes": [
+      "Pirnikujuline, nõgusate tahkudega. Kaal raporti järgi.",
+      "Pear shape with concave facets. Weight as reported.",
+      "Грушевидная форма, вогнутые грани. Вес по отчёту."
+    ],
+    "cert": "IGE D-41510",
+    "photos": [
+      "/g/18-0.jpg",
+      "/g/18-1.jpg",
+      "/g/18-2.jpg",
+      "/g/18-3.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0,
+    "video": "/g/18-4.mp4"
+  },
+  {
+    "sku": "GEM-008",
+    "type": "sapphire",
+    "weight": 0.85,
+    "approx": false,
+    "names": [
+      "Tumesinine safiir",
+      "Dark blue sapphire",
+      "Тёмно-синий сапфир"
+    ],
+    "notes": [
+      "Kuumutatud looduslik safiir.",
+      "Heat-treated natural sapphire.",
+      "Натуральный сапфир. Термообработка."
+    ],
+    "cert": "",
+    "photos": [
+      "/g/8-0.jpg",
+      "/g/8-1.jpg",
+      "/g/8-2.jpg",
+      "/g/8-3.jpg",
+      "/g/8-4.jpg",
+      "/g/8-5.jpg",
+      "/g/8-6.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  },
+  {
+    "sku": "GEM-004",
+    "type": "spinel",
+    "weight": 1.7,
+    "approx": false,
+    "names": [
+      "Violetne spinell",
+      "Violet spinel",
+      "Фиолетовая шпинель"
+    ],
+    "notes": [
+      "Ovaalne kivi ühtlase violetse tooniga.",
+      "Oval stone with an even violet colour.",
+      "Овальная огранка, ровный фиолетовый оттенок."
+    ],
+    "cert": "",
+    "photos": [
+      "/g/4-0.jpg",
+      "/g/4-1.jpg",
+      "/g/4-2.jpg",
+      "/g/4-3.jpg",
+      "/g/4-4.jpg",
+      "/g/4-5.jpg",
+      "/g/4-6.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  },
+  {
+    "sku": "GEM-007",
+    "type": "spinel",
+    "weight": 1.6,
+    "approx": false,
+    "names": [
+      "Violetne spinell",
+      "Violet spinel",
+      "Фиолетовая шпинель"
+    ],
+    "notes": [
+      "Sügava ploomitooniga naturaalne spinell.",
+      "Natural spinel in a deep plum shade.",
+      "Натуральная шпинель глубокого сливового оттенка."
+    ],
+    "cert": "",
+    "photos": [
+      "/g/7-0.jpg",
+      "/g/7-1.jpg",
+      "/g/7-2.jpg",
+      "/g/7-3.jpg",
+      "/g/7-4.jpg",
+      "/g/7-5.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  },
+  {
+    "sku": "GEM-017",
+    "type": "spinel",
+    "weight": 1.6,
+    "approx": false,
+    "names": [
+      "Punakasvioletne spinell",
+      "Reddish-purple spinel",
+      "Красно-фиолетовая шпинель"
+    ],
+    "notes": [
+      "Lilla spinell punaste helkidega.",
+      "Deep purple with flashes of red.",
+      "Глубокий фиолетовый цвет с красными вспышками."
+    ],
+    "cert": "",
+    "photos": [
+      "/g/17-0.jpg",
+      "/g/17-1.jpg",
+      "/g/17-2.jpg",
+      "/g/17-3.jpg",
+      "/g/17-4.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  },
+  {
+    "sku": "GEM-010",
+    "type": "spinel",
+    "weight": 1.1,
+    "approx": false,
+    "names": [
+      "Sinine spinell",
+      "Blue spinel",
+      "Синяя шпинель"
+    ],
+    "notes": [
+      "Ümar naturaalne sinine spinell.",
+      "Round natural blue spinel.",
+      "Натуральная синяя шпинель круглой огранки."
+    ],
+    "cert": "",
+    "photos": [
+      "/g/10-0.jpg",
+      "/g/10-1.jpg",
+      "/g/10-2.jpg",
+      "/g/10-3.jpg",
+      "/g/10-4.jpg",
+      "/g/10-5.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  },
+  {
+    "sku": "GEM-009",
+    "type": "amethyst",
+    "weight": 10,
+    "approx": false,
+    "names": [
+      "Ametüst",
+      "Amethyst",
+      "Аметист"
+    ],
+    "notes": [
+      "Erksa violetse tooniga looduslik ametüst.",
+      "Natural amethyst with a vivid purple hue.",
+      "Натуральный аметист яркого фиолетового оттенка."
+    ],
+    "cert": "",
+    "photos": [
+      "/g/9-0.jpg",
+      "/g/9-1.jpg",
+      "/g/9-2.jpg",
+      "/g/9-3.jpg",
+      "/g/9-4.jpg",
+      "/g/9-5.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0,
+    "video": "/g/9-6.mp4"
+  },
+  {
+    "sku": "GEM-002",
+    "type": "sapphire",
+    "weight": 1.6,
+    "approx": true,
+    "names": [
+      "Safiiride komplekt",
+      "Sapphire parcel",
+      "Комплект сапфиров"
+    ],
+    "notes": [
+      "Umbes 0,3 ct kivi kohta. Müüja sõnul kuumutamata. Valik vajab kinnitamist.",
+      "Around 0.3 ct each. Described as unheated by the seller. Selection to be confirmed.",
+      "Около 0,3 ct каждый. По словам продавца, без нагрева. Точный состав нужно уточнить."
+    ],
+    "cert": "",
+    "photos": [
+      "/g/2-0.jpg",
+      "/g/2-1.jpg",
+      "/g/2-2.jpg",
+      "/g/2-3.jpg",
+      "/g/2-4.jpg",
+      "/g/2-5.jpg",
+      "/g/2-6.jpg",
+      "/g/2-7.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  },
+  {
+    "sku": "GEM-016",
+    "type": "aqua",
+    "weight": 4.88,
+    "approx": false,
+    "names": [
+      "Akvamariinide komplekt",
+      "Aquamarine parcel",
+      "Набор аквамаринов"
+    ],
+    "notes": [
+      "Rohekassinised ovaalsed akvamariinid. Raportis näidatud kogukaal.",
+      "Greenish-blue oval aquamarines. Total weight as reported.",
+      "Зеленовато-голубые овальные аквамарины. Общий вес по отчёту."
+    ],
+    "cert": "AIG G4330116927",
+    "photos": [
+      "/g/16-0.jpg",
+      "/g/16-1.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  },
+  {
+    "sku": "GEM-001",
+    "type": "other",
+    "weight": null,
+    "approx": false,
+    "names": [
+      "Sinine kivi",
+      "Blue stone",
+      "Синий камень"
+    ],
+    "notes": [
+      "Kivi liik ja kaal täpsustamisel.",
+      "Identity and weight pending.",
+      "Вид камня и вес уточняются."
+    ],
+    "cert": "",
+    "photos": [
+      "/g/1-0.jpg",
+      "/g/1-1.jpg",
+      "/g/1-2.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0,
+    "video": "/g/1-3.mp4"
+  },
+  {
+    "sku": "GEM-003",
+    "type": "other",
+    "weight": null,
+    "approx": false,
+    "names": [
+      "Kuldse tooniga kivi",
+      "Golden-toned stone",
+      "Камень золотистого оттенка"
+    ],
+    "notes": [
+      "Ristkülikukujuline. Kivi liik ja kaal täpsustamisel.",
+      "Rectangular cut. Identity and weight pending.",
+      "Прямоугольная огранка. Вид камня и вес уточняются."
+    ],
+    "cert": "",
+    "photos": [
+      "/g/3-0.jpg",
+      "/g/3-1.jpg",
+      "/g/3-2.jpg",
+      "/g/3-3.jpg"
+    ],
+    "stock": "EE",
+    "listed": true,
+    "price": null,
+    "revision": 0
+  }
+]
