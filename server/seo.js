@@ -1,5 +1,5 @@
 import {aboutSection} from './about.js'
-import {collections,sectionLinks,collectionMenu,collectionPage} from './collections.js'
+import {languageMenu,collections,sectionLinks,collectionMenu,collectionPage} from './collections.js'
 import {regions,homePath,stonePath,stoneName,stoneNotes} from '../public/regions.js'
 const domain='https://edelstein-gems.ee'
 const languages=Object.keys(regions)
@@ -49,12 +49,12 @@ export async function storefront(url,db){
    :{'@type':'CollectionPage',name:heading,url:canonical,inLanguage:locale,isPartOf:{'@type':'WebSite','@id':domain+'/#website',name:'Edelstein',url:domain+'/'},mainEntity:{'@type':'ItemList',itemListElement:lots.map((x,i)=>({'@type':'ListItem',position:i+1,url:domain+stonePath(lang,x),name:label(x)}))}}
  const esc=escapeHTML
  const theme=(await db.get('settings','theme'))?.name||'emerald'
- const bar=`<header><div class="wrap seoBar"><a class="logo" href="${homePath(lang)}">EDELSTEIN</a>${collectionMenu(lang,sections)}<div>${languages.map(k=>`<a hreflang="${regions[k][0]}" href="${link(k)}">${k.toUpperCase()}</a>`).join(' ')}</div></div></header>`
+ const bar=`<header><div class="wrap seoBar"><a class="logo" href="${homePath(lang)}">EDELSTEIN</a>${collectionMenu(lang,sections)}${languageMenu(lang,link)}</div></header>`
  const body=item?`<main class="wrap stonePage"><div>${item.photos.map((p,i)=>`<a href="${p}"><img ${i?'loading="lazy"':''} src="${p}" alt="${esc(label(item))} · ${i+1}"></a>`).join('')}${item.video?`<video controls preload="none" src="${item.video}"></video>`:''}</div>
  <div><div class="eyebrow">${item.sku} · ${stock(item)}</div><h1>${esc(label(item))}</h1>
  <p lang="${['lv','lt','de'].includes(lang)&&stoneNotes(lang,item)===item.notes[1]?'en':lang}">${esc(stoneNotes(lang,item))}</p><p>${esc(item.cert)}</p><h2>${price(item)}</h2>
  <a class="action" href="${homePath(lang)}?ask=${item.sku}">${action}</a>
- <a href="https://wa.me/37253323429?text=${encodeURIComponent(action+' '+item.sku)}">WhatsApp</a>
+ <a href="https://wa.me/37253323429?text=${encodeURIComponent(action+' '+item.sku)}"><span class="channel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M20.5 12A8.5 8.5 0 0 1 8 19.5L3 21l1.5-4.8A8.5 8.5 0 1 1 20.5 12Z"/><path d="M8 8c1 5 3 7 8 8l.7-2-2.6-1.3-1.2.9-2.5-2.5.9-1.2L10 7.3Z"/></svg>WhatsApp</span></a>
  <a href="${homePath(lang)}#collection">← ${heading}</a></div></main>`:
  `<main class="wrap seoList"><h1>${heading}</h1><p>${intro}</p><div class="grid">${lots.map(x=>`<article><a class="card" href="${stonePath(lang,x)}"><div class="picture"><img loading="lazy" src="${x.photos[0]}" alt="${esc(stoneName(lang,x))}"></div><h3>${esc(label(x))}</h3>${stock(x)} · ${price(x)}</a></article>`).join('')}</div></main>`
  return reply(`<!doctype html><html lang="${locale}" data-collections="${sections.revision}" data-theme="${esc(theme)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -65,6 +65,6 @@ export async function storefront(url,db){
  ${image?`<meta property="og:image" content="${domain+image}"><link rel="preload" as="image" href="${image}">`:''}
  ${url.searchParams.has('preview')||url.searchParams.has('ask')?'<meta name="robots" content="noindex,follow">':'<meta name="robots" content="max-image-preview:large">'}
  <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...structured}).replaceAll('<','\\u003c')}</script>
- <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"></head><body><div id="app">${bar+body}${item?'':aboutSection(lang)}</div>
+ <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/traffic.js"></script></head><body><div id="app">${bar+body}${item?'':aboutSection(lang)}</div>
  ${item?'':'<dialog id="modal"></dialog><script type="module" src="/store.js"></script>'}</body></html>`)
 }

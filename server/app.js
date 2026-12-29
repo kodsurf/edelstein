@@ -58,6 +58,22 @@ async function payload(r){
   try{const b=JSON.parse(new TextDecoder().decode(bytes));if(b&&typeof b==='object'&&!Array.isArray(b))return b}catch{}
   deny(400,'Некорректный формат')
 }
+// One aggregate per UTC day. No raw URLs, IPs or visitor identifiers.
+async function recordMetric(db,event,sku='',source=''){
+ const date=new Date().toISOString().slice(0,10)
+ for(let attempt=0;attempt<6;attempt++){
+   const {revision=0,...row}=await db.get('traffic',date)||{date,totals:{},items:{},sources:{},countries:{}}
+   const bump=(obj,k)=>obj[k]=(obj[k]||0)+1
+   bump(row.totals,event)
+   if(sku)bump(row.items[sku]??={},event)
+   if(event==='page'){
+     bump(row.countries,/^[A-Z]{2}$/.test(db.country)?db.country:'XX')
+     bump(row.sources,source)
+   }
+   try{await db.save('traffic',date,row,revision);return}
+   catch(err){if(err.status!==409||attempt===5)throw err}
+ }
+}
 async function route(request,db){
   const url=new URL(request.url),p=url.pathname,post=request.method==='POST'
   if(!post&&request.method!=='GET')deny(405,'Метод недоступен')
@@ -77,6 +93,17 @@ async function route(request,db){
     if(count>limit)deny(429,'Слишком много попыток. Повторите через 10 минут.')
     await db.save('rate',id,{count,until:count===1?now+600000:prev.until},prev?.revision||0)
   }
+  if(post&&p==='/api/traffic'){
+    if(Number(request.headers.get('content-length'))>512)deny(413,'Too large')
+    const b=await payload(request)
+    const event=pick(b?.event,['page','detail','save','photo','video','whatsapp','phone','email','instagram'])
+    const sku=string(b.sku??'',28)
+    if(sku&&!/^[A-Z0-9][A-Z0-9-]{1,27}$/.test(sku))deny(400,'Invalid lot')
+    if(sku&&!['W-01','W-02','W-03','W-04'].includes(sku)&&!(await db.catalog()).some(x=>x.listed&&x.sku===sku))deny(400,'Unknown lot')
+    const source=event==='page'?pick(b.source,['direct','internal','google','instagram','email','other','facebook','whatsapp']):''
+    await recordMetric(db,event,sku,source)
+    return new Response(null,{status:204})
+  }
   if(post&&p==='/api/enquiry'){
     const b=await payload(request)
     if(b.website)deny(400,'Некорректный запрос')
@@ -84,6 +111,7 @@ async function route(request,db){
     if(row.sku&&!(await db.catalog()).some(x=>x.sku===row.sku&&x.listed))deny(400,'Лот недоступен')
     await throttle('crm',8)
     await db.save('lead',row.id,row,0)
+    await recordMetric(db,'lead',row.sku).catch(()=>console.error('Could not count enquiry'))
     return json({ok:true},201)
   }
   const isAdmin=p==='/admin'||p==='/admin/'||p.startsWith('/admin/')||p.startsWith('/api/admin/')
@@ -136,6 +164,10 @@ async function route(request,db){
     const salt=random()
     await db.save('auth','main',{user,salt,hash:await hash(password,salt),needsChange:false},account.revision)
     return json({ok:true},200,{'Set-Cookie':cookie('',0)})
+  }
+  if(!post&&p==='/api/admin/traffic'){
+    const start=new Date(now-29*86400000).toISOString().slice(0,10)
+    return json((await db.list('traffic')).filter(x=>x.date>=start))
   }
   if(!post&&p==='/api/admin/state')return json({user:account.user,needsChange:account.needsChange,theme:await theme(),collections:await collections(db),lots:await db.catalog(),leads:await db.list('lead')})
   if(post&&p==='/api/admin/collections'){

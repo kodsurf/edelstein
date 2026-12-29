@@ -29,6 +29,9 @@ const L=k=>t(...lex[k])
 const wa=msg=>'https://wa.me/37253323429?text='+encodeURIComponent(msg||L('custom'))
 const svg=(path,size=20)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`
 const heart=svg('<path d="M20.8 5.6c-2.3-2.5-6.2-2-8.8.9-2.6-2.9-6.5-3.4-8.8-.9C-1 10.4 5.7 16.4 12 21c6.3-4.6 13-10.6 8.8-15.4Z"/>',22)
+const callIcon=svg('<path d="M5 3h4l2 5-3 2a16 16 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2Z"/>')
+const mailIcon=svg('<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>')
+const instaIcon=svg('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7"/>')
 const messageIcon=svg('<path d="M20.5 12A8.5 8.5 0 0 1 8 19.5L3 21l1.5-4.8A8.5 8.5 0 1 1 20.5 12Z"/><path d="M8 8c1 5 3 7 8 8l.7-2-2.6-1.3-1.2.9-2.5-2.5.9-1.2L10 7.3Z"/>')
 const magnify=svg('<circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/>')
 const logo=`<a class="logo" href="#"><img src="/favicon.svg" width="30" height="34" alt="">EDELSTEIN</a>`
@@ -52,7 +55,7 @@ function paint(){
  <main class="wrap" id="collection"><div class="row heading"><h2>${L(favsOnly?'fav':'collection')} <sup id="count"></sup></h2><div class="controls"><label>${magnify}<input type="search" id="query" placeholder="${L('search')}" value="${esc(query)}"></label><select id="type" aria-label="${L('types')}">${['','sapphire','spinel','emerald','amethyst','aqua','other'].map(k=>`<option value="${k}" ${type===k?'selected':''}>${L(k||'types')}</option>`).join('')}</select></div></div>
  <div id="stocks"></div><div id="results"></div></main>
  <section id="sourcing"><div class="wrap pair"><div class="feature"></div>${custom()}</div></section>
- ${story}<footer id="contact"><div class="wrap"><div class="row">${logo}<span>${L('visit')}</span></div><div class="links"><a href="#about">${aboutLabel}</a><a href="${wa()}">WhatsApp <b>+372 53323429</b></a><a href="tel:+37256111664">${L('calls')} <b>+372 56111664</b></a><a href="mailto:evgeni.edelstein@gmail.com">E-mail <b>evgeni.edelstein@gmail.com</b></a><a href="https://instagram.com/edelstein_srilanka">Instagram <b>@edelstein_srilanka</b></a></div></div></footer>`
+ ${story}<footer id="contact"><div class="wrap"><div class="row">${logo}<span>${L('visit')}</span></div><div class="links"><a href="#about">${aboutLabel}</a><a href="${wa()}"><span class="channel">${messageIcon}WhatsApp</span> <b>+372 53323429</b></a><a href="tel:+37256111664"><span class="channel">${callIcon}${L('calls')}</span> <b>+372 56111664</b></a><a href="mailto:evgeni.edelstein@gmail.com"><span class="channel">${mailIcon}E-mail</span> <b>evgeni.edelstein@gmail.com</b></a><a href="https://instagram.com/edelstein_srilanka"><span class="channel">${instaIcon}Instagram</span> <b>@edelstein_srilanka</b></a></div></div></footer>`
  $('#lang').onchange=e=>location.assign(homePath(e.target.value)+location.search)
  $('#query').oninput=e=>{query=e.target.value;grid()}
  $('#type').onchange=e=>{type=e.target.value;grid()}
@@ -82,7 +85,7 @@ function show(content){
 }
 function detail(x){
  const text=L('info')+' · '+x.sku+' · '+stoneName(lang,x)+' · '+weight(x)
- show(`<div class="detail"><div><a id="view" href="${x.photos[0]}" target="_blank" rel="noopener"><img id="large" src="${x.photos[0]}" alt="${name(x)}"></a><div class="thumbs">${x.video?`<button data-video="${x.video}" aria-label="Video">▶</button>`:''}${x.photos.map((p,i)=>`<button data-pic="${p}" aria-pressed="${!i}"><img src="${p}" alt="${i+1}"></button>`).join('')}</div></div><div class="description"><a class="eyebrow underline" href="${stonePath(lang,x)}">${x.sku} ↗</a><h2>${name(x)}</h2><h3>${weight(x)}</h3><p>${note(x)}</p>${x.cert?`<p class="cert">${esc(x.cert)}</p>`:''}<p>${L(x.stock==='order'?'orderInfo':x.stock)}</p><h3>${price(x)}</h3><div class="buttons"><button class="action" data-request="${x.sku}">${L('form')}</button>${favourite(x)}</div><p><a class="underline" href="${wa(text)}">WhatsApp</a> &nbsp; <a class="underline" href="mailto:evgeni.edelstein@gmail.com?subject=Edelstein%20${x.sku}&body=${encodeURIComponent(text)}">E-mail</a></p></div></div>`)
+ show(`<div class="detail"><div><a id="view" href="${x.photos[0]}" target="_blank" rel="noopener"><img id="large" src="${x.photos[0]}" alt="${name(x)}"></a><div class="thumbs">${x.video?`<button data-video="${x.video}" aria-label="Video">▶</button>`:''}${x.photos.map((p,i)=>`<button data-pic="${p}" aria-pressed="${!i}"><img src="${p}" alt="${i+1}"></button>`).join('')}</div></div><div class="description"><a class="eyebrow underline" href="${stonePath(lang,x)}">${x.sku} ↗</a><h2>${name(x)}</h2><h3>${weight(x)}</h3><p>${note(x)}</p>${x.cert?`<p class="cert">${esc(x.cert)}</p>`:''}<p>${L(x.stock==='order'?'orderInfo':x.stock)}</p><h3>${price(x)}</h3><div class="buttons"><button class="action" data-request="${x.sku}">${L('form')}</button>${favourite(x)}</div><p><a class="underline" href="${wa(text)}"><span class="channel">${messageIcon}WhatsApp</span></a> &nbsp; <a class="underline" href="mailto:evgeni.edelstein@gmail.com?subject=Edelstein%20${x.sku}&body=${encodeURIComponent(text)}"><span class="channel">${mailIcon}E-mail</span></a></p></div></div>`)
 }
 function enquire(sku){
  show(`<form id="ask"><div class="eyebrow">Edelstein ${sku}</div><h2>${sku?L('form'):L('custom')}</h2>

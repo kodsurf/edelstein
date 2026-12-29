@@ -14,6 +14,7 @@ const showTab=page=>{
  view=page
  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==page)
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.page===page))
+ if(page==='traffic')trafficReport().catch(e=>{$('#traffic').textContent=e.message})
  if(page==='market')market()
  if(page==='leads')reload().catch(e=>alertUser(e.message))
 }
@@ -149,4 +150,39 @@ function mountCollections(){
    }catch(err){alertUser(err.message)}
    finally{button.disabled=false}
  }
+}
+
+async function trafficReport(){
+ const root=$('#traffic')
+ root.innerHTML='<h1>Посещения и обращения</h1><p>Загрузка…</p>'
+ const data=await api('traffic')
+ root.innerHTML=`<div class="row title"><h1>Посещения и обращения</h1><select aria-label="Период" id="days"><option value="1">Сегодня</option><option value="7" selected>7 дней</option><option value="30">30 дней</option></select><button id="updateTraffic">Обновить</button></div><div id="report"></div>`
+ const days=$('#days')
+ days.value=trafficReport.range||'7'
+ $('#updateTraffic').onclick=()=>trafficReport().catch(e=>alertUser(e.message))
+ function draw(){
+  trafficReport.range=days.value
+  const start=new Date(Date.now()-(Number(days.value)-1)*86400000).toISOString().slice(0,10)
+  const totals={},items={},sources={},countries={}
+  const sum=(a,b)=>{for(const [k,v] of Object.entries(b))a[k]=(a[k]||0)+v}
+  const rows=data.filter(d=>d.date>=start).sort((a,b)=>b.date.localeCompare(a.date))
+  for(const d of rows){
+   sum(totals,d.totals);sum(sources,d.sources);sum(countries,d.countries)
+   for(const [id,v] of Object.entries(d.items))sum(items[id]??={},v)
+  }
+  const clicks=v=>['whatsapp','email','instagram','phone'].reduce((n,k)=>n+(v[k]||0),0)
+  const names={direct:'Прямые / неизвестно',internal:'Внутренние переходы',google:'Google',instagram:'Instagram',email:'Почта',other:'Другие сайты',facebook:'Facebook',whatsapp:'WhatsApp',phone:'Телефон',XX:'Не определена'}
+  const regions=new Intl.DisplayNames(['ru'],{type:'region'})
+  const list=(title,obj)=>`<div class="box"><h2>${title}</h2>${Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="metric"><span>${esc(names[k]||regions.of(k))}</span><b>${v}</b></div>`).join('')||'Нет данных'}</div>`
+  const table=(title,header,body)=>`<h2>${title}</h2><div class="box scroll"><table><thead><tr>${header.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${body.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
+  const cards={'Просмотры страниц':totals.page,'В избранное':totals.save,'Клики по контактам':clicks(totals),'Заявки с сайта':totals.lead}
+  const lots=Object.entries(items).sort((a,b)=>((b[1].page||0)+(b[1].detail||0))-((a[1].page||0)+(a[1].detail||0)))
+  $('#report').innerHTML=`<div class="metrics">${Object.entries(cards).map(([k,v])=>`<div class="box">${k}<strong>${v||0}</strong></div>`).join('')}</div>
+  <p>Дни по UTC. Повторные просмотры учитываются. Клик по контакту не подтверждает отправку сообщения.</p>
+  ${!rows.length?'<p>За этот период событий пока нет.</p>':''}
+  ${lots.length?table('Интерес к лотам',['Лот','Открытия','Фото','Видео','В избранное','Контакты','Заявки'],lots.map(([id,v])=>[id+' '+(state?.lots.find(x=>x.sku===id)?.names[2]||''),(v.page||0)+(v.detail||0),v.photo||0,v.video||0,v.save||0,clicks(v),v.lead||0])):''}
+  <div class="breakdowns">${list('Источники просмотров',sources)}${list('Страны просмотров',countries)}${list('Клики по каналам',Object.fromEntries(['whatsapp','phone','email','instagram'].map(k=>[k,totals[k]||0])))}</div>
+  ${rows.length?table('По дням',['Дата','Просмотры','Контакты','Заявки'],rows.map(d=>[d.date,d.totals.page||0,clicks(d.totals),d.totals.lead||0])):''}`
+ }
+ days.onchange=draw;draw()
 }

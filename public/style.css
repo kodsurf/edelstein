@@ -43,3 +43,14 @@ a.card{display:block}
 @media(max-width:760px){.timepiece{grid-template-columns:1fr;gap:24px;padding:28px 0}.gallery{padding-top:22px}.seoBar .collections>div{left:auto;right:0}.bar nav{flex-wrap:wrap}.watchCopy{gap:12px}}
 
 .story{display:grid;grid-template-columns:2fr 3fr;gap:8%;padding:clamp(44px,6vw,100px) 0}.story h2{margin-top:16px;font-size:clamp(2rem,3.2vw,3.4rem)}.story p{max-width:65ch;line-height:1.7}.story p+p{margin-top:16px}.story p:last-child{color:var(--muted)}@media(max-width:760px){.story{grid-template-columns:1fr;gap:22px}}
+
+.channel{display:inline-flex;align-items:center;gap:.5rem;vertical-align:middle}
+.channel svg{width:1.25rem;height:1.25rem;flex:none}
+footer .channel{color:#fff;font-weight:500}
+footer .channel svg{color:var(--gold)}
+footer .links a b{color:#ffffffc9;font-size:.96rem;overflow-wrap:anywhere}
+footer .links a:hover b{color:var(--gold)}
+.seoBar .languages summary{border:1px solid #ffffff55;border-radius:24px;padding:7px 12px;font-size:.88rem}
+.seoBar .languages>div{min-width:145px}
+.seoBar .languages a[aria-current]{color:var(--tone);font-weight:700;background:var(--mist)}
+@media(max-width:620px){header .seoBar{gap:.6rem}header .seoBar .logo{font-size:1rem;letter-spacing:.12em}header .seoBar summary{font-size:.88rem}.seoBar .languages{margin-left:auto}.seoBar .collections:not(.languages)>div{right:-20px}}

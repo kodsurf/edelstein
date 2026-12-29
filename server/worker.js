@@ -8,7 +8,7 @@ export default {
   const marketKey='edelstein/market.jsonl',backupKey='edelstein/previous.jsonl'
   const fromSeed=()=>new Response(Uint8Array.from(atob(snapshot),c=>c.charCodeAt(0))).body.pipeThrough(new DecompressionStream('gzip'))
   const db={
-   ip:request.headers.get('cf-connecting-ip')||'anonymous',
+   country:request.cf?.country,ip:request.headers.get('cf-connecting-ip')||'anonymous',
    owner:!!env.ADMIN_EMAIL&&request.headers.get('oai-authenticated-user-email')?.toLowerCase()===env.ADMIN_EMAIL.toLowerCase(),
    initial:env.INITIAL_PASSWORD, setup:!env.INITIAL_PASSWORD,
    get:async(k,id)=>decode(await sql.prepare(select+' AND id=?').bind(k,id).first()),

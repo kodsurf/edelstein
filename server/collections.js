@@ -60,12 +60,17 @@ export async function collectionPage(k,key,c,db){
    <div class="watchMedia">${pics.map((n,j)=>`<a href="/watch-${n}.webp" target="_blank" rel="noopener"><img width="1280" height="1280" ${i||j?'loading="lazy"':''} src="/watch-${n}.webp" alt="${name} · ${id} / ${j+1}"></a>`).join('')}</div>
    <div class="watchCopy"><div class="eyebrow">${id}</div><h2>${name}</h2><p>${notes[Object.keys(labels).indexOf(k)]}</p>
    <strong>${c.prices[i]==null?quote:c.prices[i].toLocaleString(regions[k][0],{style:'currency',currency:'EUR',minimumFractionDigits:0})}</strong>
-   <div class="buttons"><a class="action" href="https://wa.me/37253323429?text=${message}">${ask} ↗</a><a class="underline" href="mailto:evgeni.edelstein@gmail.com?subject=${message}">E-mail</a></div></div></article>`
+   <div class="buttons"><a class="action" href="https://wa.me/37253323429?text=${message}"><span class="channel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M20.5 12A8.5 8.5 0 0 1 8 19.5L3 21l1.5-4.8A8.5 8.5 0 1 1 20.5 12Z"/><path d="M8 8c1 5 3 7 8 8l.7-2-2.6-1.3-1.2.9-2.5-2.5.9-1.2L10 7.3Z"/></svg>WhatsApp · ${ask}</span></a><a class="underline" href="mailto:evgeni.edelstein@gmail.com?subject=${message}"><span class="channel"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>E-mail</span></a></div></div></article>`
  }).join('')
  return new Response(`<!doctype html><html lang="${regions[k][0]}" data-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <link rel="alternate" hreflang="x-default" href="https://edelstein-gems.ee${link('en')}"><title>${title} | Edelstein</title><link rel="canonical" href="https://edelstein-gems.ee${link(k)}">
  ${Object.keys(labels).map(l=>`<link rel="alternate" hreflang="${regions[l][0]}" href="https://edelstein-gems.ee${link(l)}">`).join('')}
- ${key==='porcelain'?'<meta name="robots" content="noindex">':''}<link rel="stylesheet" href="/style.css"><link rel="icon" href="/favicon.svg"></head><body>
- <header><div class="wrap seoBar"><a class="logo" href="${homePath(k)}">EDELSTEIN</a>${collectionMenu(k,c)}<div>${Object.keys(labels).map(l=>`<a href="${link(l)}" ${l===k?'aria-current="page"':''}>${l.toUpperCase()}</a>`).join('')}</div></div></header>
+ ${key==='porcelain'?'<meta name="robots" content="noindex">':''}<link rel="stylesheet" href="/style.css"><link rel="icon" href="/favicon.svg"><script defer src="/traffic.js"></script></head><body>
+ <header><div class="wrap seoBar"><a class="logo" href="${homePath(k)}">EDELSTEIN</a>${collectionMenu(k,c)}${languageMenu(k,link)}</div></header>
  <main class="wrap gallery"><a href="${homePath(k)}#collection">← ${gems}</a><h1>${title}</h1><p>${key==='watches'?condition:soon}</p>${key==='watches'?cards:''}</main></body></html>`,{headers:{'Content-Type':'text/html;charset=utf-8'}})
+}
+
+export function languageMenu(k,link){
+ const names={et:'Eesti',en:'English',ru:'Русский',de:'Deutsch',lv:'Latviešu',lt:'Lietuvių'}
+ return `<details class="collections languages"><summary aria-label="Language · ${names[k]}">${k.toUpperCase()}</summary><div>${Object.keys(labels).map(l=>`<a lang="${regions[l][0]}" href="${link(l)}" ${l===k?'aria-current="page"':''}>${names[l]}</a>`).join('')}</div></details>`
 }
