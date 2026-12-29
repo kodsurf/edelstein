@@ -58,6 +58,7 @@ export async function storefront(url,db){
  <a href="${homePath(lang)}#collection">← ${heading}</a></div></main>`:
  `<main class="wrap seoList"><h1>${heading}</h1><p>${intro}</p><div class="grid">${lots.map(x=>`<article><a class="card" href="${stonePath(lang,x)}"><div class="picture"><img loading="lazy" src="${x.photos[0]}" alt="${esc(stoneName(lang,x))}"></div><h3>${esc(label(x))}</h3>${stock(x)} · ${price(x)}</a></article>`).join('')}</div></main>`
  return reply(`<!doctype html><html lang="${locale}" data-collections="${sections.revision}" data-theme="${esc(theme)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ ${path==='/'?'<meta name="google-site-verification" content="uxbRlPAhJxvPyP3JRJchX8hwqtGUzjrBXNi8Mwm_2ao" />':''}
  <title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="#0c352d">
  <link rel="canonical" href="${canonical}">${[...languages,'default'].map(k=>`<link rel="alternate" hreflang="${regions[k]?.[0]||'x-default'}" href="${domain+link(k==='default'?'en':k)}">`).join('')}
  <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}">

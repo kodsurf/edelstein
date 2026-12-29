@@ -46,6 +46,7 @@ test('Localized sitemap, product visibility, metadata and HTML without JS',async
    if(path.endsWith('/watches/')){assert.ok(!html.includes('id="about"'));continue}
    if(!path.includes('/gem/'))assert.match(html,/id="about"/)
    const schema=JSON.parse(html.match(/application\/ld\+json">(.*?)<\/script>/)[1])
+   if(path==='/')assert.ok(html.split('</head>')[0].includes('<meta name="google-site-verification" content="uxbRlPAhJxvPyP3JRJchX8hwqtGUzjrBXNi8Mwm_2ao" />'))
    assert.equal(schema.url,url)
    assert.ok(!html.includes('undefined'))
    if(path.includes('/gem/')){
