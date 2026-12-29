@@ -10,7 +10,7 @@ export function storefrontPath(p){
 }
 export async function storefront(url,db){
  const path=url.pathname
- if(path==='/robots.txt')return reply('User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: '+domain+'/sitemap.xml\n','text/plain')
+ if(path==='/robots.txt')return reply('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin/\n\nSitemap: '+domain+'/sitemap.xml\n','text/plain')
  if(path==='/index.html'||languages.some(k=>homePath(k)===path+'/'))
    return new Response(null,{status:301,headers:{Location:(path==='/index.html'?'/':path+'/')+url.search}})
  const sections=await collections(db)
@@ -19,8 +19,16 @@ export async function storefront(url,db){
  }
  const lots=(await db.catalog()).filter(x=>x.listed)
  if(path==='/sitemap.xml'){
-   const paths=languages.flatMap(k=>[homePath(k),...sectionLinks(k,sections),...lots.map(x=>stonePath(k,x))])
-   return reply('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(p=>'<url><loc>'+domain+p+'</loc></url>').join('')+'</urlset>','application/xml')
+   const entry=(path,photos=[])=>{
+     const images=photos.map(p=>'<image:image><image:loc>'+escapeHTML(domain+p)+'</image:loc></image:image>').join('')
+     return '<url><loc>'+escapeHTML(domain+path)+'</loc>'+images+'</url>'
+   }
+   const entries=languages.flatMap(k=>[
+     entry(homePath(k)),
+     ...sectionLinks(k,sections).filter(p=>!p.endsWith('/porcelain/')).map(p=>entry(p)),
+     ...lots.map(x=>entry(stonePath(k,x),x.photos))
+   ])
+   return reply('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'+entries.join('')+'</urlset>','application/xml')
  }
  const lang=languages.find(k=>path===homePath(k)||path.startsWith(homePath(k)+'gem/'))
  if(!lang)return null
@@ -33,12 +41,12 @@ export async function storefront(url,db){
  const label=x=>[stoneName(lang,x),weight(x)].filter(Boolean).join(' · ')
  const link=k=>item?stonePath(k,item):homePath(k)
  const canonical=domain+path
- const title=(item?label(item)+' · '+item.sku:heading)+' | Edelstein'
- const description=item?[label(item),stock(item),price(item),item.cert,item.sku].filter(Boolean).join(' · '):intro
+ const title=(item?[label(item),stock(item),item.sku].join(' · '):heading)+' | Edelstein'
+ const description=item?[label(item),stock(item),price(item),item.cert,stoneNotes(lang,item),item.sku].filter(Boolean).join(' · '):intro
  const image=(item||lots.find(x=>x.sku==='GEM-013')||lots[0])?.photos[0]
  const structured=item?{'@type':'Product',name:stoneName(lang,item),sku:item.sku,image:item.photos.map(p=>domain+p),description,url:canonical,
    ...(item.price>0?{offers:{'@type':'Offer',price:item.price,priceCurrency:'EUR',url:canonical,availability:'https://schema.org/'+(item.stock==='order'?'PreOrder':'InStock')}}:{})}
-   :{'@type':'CollectionPage',name:heading,url:canonical,inLanguage:locale,mainEntity:{'@type':'ItemList',itemListElement:lots.map((x,i)=>({'@type':'ListItem',position:i+1,url:domain+stonePath(lang,x),name:label(x)}))}}
+   :{'@type':'CollectionPage',name:heading,url:canonical,inLanguage:locale,isPartOf:{'@type':'WebSite','@id':domain+'/#website',name:'Edelstein',url:domain+'/'},mainEntity:{'@type':'ItemList',itemListElement:lots.map((x,i)=>({'@type':'ListItem',position:i+1,url:domain+stonePath(lang,x),name:label(x)}))}}
  const esc=escapeHTML
  const theme=(await db.get('settings','theme'))?.name||'emerald'
  const bar=`<header><div class="wrap seoBar"><a class="logo" href="${homePath(lang)}">EDELSTEIN</a>${collectionMenu(lang,sections)}<div>${languages.map(k=>`<a hreflang="${regions[k][0]}" href="${link(k)}">${k.toUpperCase()}</a>`).join(' ')}</div></div></header>`
@@ -54,7 +62,7 @@ export async function storefront(url,db){
  <link rel="canonical" href="${canonical}">${[...languages,'default'].map(k=>`<link rel="alternate" hreflang="${regions[k]?.[0]||'x-default'}" href="${domain+link(k==='default'?'en':k)}">`).join('')}
  <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}">
  ${image?`<meta property="og:image" content="${domain+image}"><link rel="preload" as="image" href="${image}">`:''}
- ${url.searchParams.has('preview')||url.searchParams.has('ask')?'<meta name="robots" content="noindex,follow">':''}
+ ${url.searchParams.has('preview')||url.searchParams.has('ask')?'<meta name="robots" content="noindex,follow">':'<meta name="robots" content="max-image-preview:large">'}
  <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org',...structured}).replaceAll('<','\\u003c')}</script>
  <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"></head><body><div id="app">${bar+body}${item?'':aboutSection(lang)}</div>
  ${item?'':'<dialog id="modal"></dialog><script type="module" src="/store.js"></script>'}</body></html>`)

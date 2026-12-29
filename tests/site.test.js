@@ -31,6 +31,11 @@ test('Localized sitemap, product visibility, metadata and HTML without JS',async
  const sitemap=await (await request('/sitemap.xml')).text()
  const urls=Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1])
  assert.equal(new Set(urls).size,132)
+ const images=Array.from(sitemap.matchAll(/<image:loc>(.*?)<\/image:loc>/g),m=>m[1])
+ assert.equal(images.length,116*6)
+ assert.equal(new Set(images).size,116)
+ for(const lot of db.catalog())for(const photo of lot.photos)assert.ok(images.includes('https://edelstein-gems.ee'+photo))
+ assert.doesNotMatch(sitemap,/porcelain|admin|preview=|ask=/)
  for(const url of urls){
    const path=new URL(url).pathname
    const response=await request(path)
@@ -59,8 +64,10 @@ test('Localized sitemap, product visibility, metadata and HTML without JS',async
  assert.match(await (await request(product)).text(),/"price":280/)
  db.save('lot',lot.sku,{...lot,listed:false},1)
  assert.equal((await request(product)).status,404)
- assert.ok(!(await (await request('/sitemap.xml')).text()).includes(lot.sku))
- assert.match(await (await request('/robots.txt')).text(),/Sitemap:/)
+ const reduced=await (await request('/sitemap.xml')).text()
+ assert.ok(!reduced.includes(lot.sku))
+ for(const p of lot.photos)assert.ok(!reduced.includes(p))
+ assert.match(await (await request('/robots.txt')).text(),/Allow: \/\nDisallow: \/admin\nDisallow: \/api\/admin\/\n\nSitemap: https:\/\/edelstein-gems\.ee\/sitemap\.xml/)
  assert.match(await (await request('/?preview=sage')).text(),/noindex/)
 })
 const src=Buffer.from(Array.from({length:60},(_,i)=>JSON.stringify({
@@ -256,7 +263,7 @@ test('Collection visibility and prices are independent of gems',async t=>{
  assert.equal((await request(path,config)).status,409)
  assert.equal((await request('/ru/watches/')).status,404)
  assert.equal((await request('/ru/porcelain/')).status,200)
- assert.doesNotMatch(await (await request('/sitemap.xml')).text(),/watches/)
+ assert.doesNotMatch(await (await request('/sitemap.xml')).text(),/watches|porcelain/)
  assert.doesNotMatch(await (await request('/')).text(),/watches/)
  assert.equal((await request(path,{...config,revision:1,porcelain:false})).status,200)
  assert.doesNotMatch(await (await request('/')).text(),/class="collections"/)
