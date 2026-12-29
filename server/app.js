@@ -58,13 +58,18 @@ async function payload(r){
   try{const b=JSON.parse(new TextDecoder().decode(bytes));if(b&&typeof b==='object'&&!Array.isArray(b))return b}catch{}
   deny(400,'Некорректный формат')
 }
+const actions=['page','detail','save','photo','video','whatsapp','phone','email','instagram','unsave','form','search','filter','stock','saved','language','gallery','collection','sourcing','about','contact','watch']
+const sections=['home','gem','watches','porcelain']
 // One aggregate per UTC day. No raw URLs, IPs or visitor identifiers.
-async function recordMetric(db,event,sku='',source=''){
+async function recordMetric(db,event,sku='',source='',context={}){
  const date=new Date().toISOString().slice(0,10)
  for(let attempt=0;attempt<6;attempt++){
    const {revision=0,...row}=await db.get('traffic',date)||{date,totals:{},items:{},sources:{},countries:{}}
    const bump=(obj,k)=>obj[k]=(obj[k]||0)+1
    bump(row.totals,event)
+   if(context.previous)bump(row.steps??={},context.previous+'>'+event)
+   if(context.section&&event==='page')bump(row.sections??={},context.section)
+   if(context.language&&event==='page')bump(row.languages??={},context.language)
    if(sku)bump(row.items[sku]??={},event)
    if(event==='page'){
      bump(row.countries,/^[A-Z]{2}$/.test(db.country)?db.country:'XX')
@@ -96,12 +101,15 @@ async function route(request,db){
   if(post&&p==='/api/traffic'){
     if(Number(request.headers.get('content-length'))>512)deny(413,'Too large')
     const b=await payload(request)
-    const event=pick(b?.event,['page','detail','save','photo','video','whatsapp','phone','email','instagram'])
+    const event=pick(b?.event,actions)
+    const previous=b.previous?pick(b.previous,actions):''
+    const section=b.section?pick(b.section,sections):''
+    const language=b.language?pick(b.language,['et','ru','en','lv','lt','de']):''
     const sku=string(b.sku??'',28)
     if(sku&&!/^[A-Z0-9][A-Z0-9-]{1,27}$/.test(sku))deny(400,'Invalid lot')
     if(sku&&!['W-01','W-02','W-03','W-04'].includes(sku)&&!(await db.catalog()).some(x=>x.listed&&x.sku===sku))deny(400,'Unknown lot')
     const source=event==='page'?pick(b.source,['direct','internal','google','instagram','email','other','facebook','whatsapp']):''
-    await recordMetric(db,event,sku,source)
+    await recordMetric(db,event,sku,source,{previous,section,language})
     return new Response(null,{status:204})
   }
   if(post&&p==='/api/enquiry'){
@@ -166,7 +174,7 @@ async function route(request,db){
     return json({ok:true},200,{'Set-Cookie':cookie('',0)})
   }
   if(!post&&p==='/api/admin/traffic'){
-    const start=new Date(now-29*86400000).toISOString().slice(0,10)
+    const start=new Date(now-364*86400000).toISOString().slice(0,10)
     return json((await db.list('traffic')).filter(x=>x.date>=start))
   }
   if(!post&&p==='/api/admin/state')return json({user:account.user,needsChange:account.needsChange,theme:await theme(),collections:await collections(db),lots:await db.catalog(),leads:await db.list('lead')})
